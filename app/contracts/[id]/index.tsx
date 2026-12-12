@@ -1,43 +1,39 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Phone } from 'lucide-react-native';
-import { useState } from 'react';
-import {
-  Alert,
-  Linking,
-  Pressable,
-  ScrollView,
-  View,
-} from 'react-native';
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { Phone } from "lucide-react-native";
+import { useState } from "react";
+import { Alert, Linking, Pressable, ScrollView, View } from "react-native";
 
-import { AppText } from '@/components/ui/app-text';
-import { ErrorBanner } from '@/components/ui/error-banner';
-import { ModalSheet } from '@/components/ui/modal-sheet';
-import { PrimaryButton } from '@/components/ui/primary-button';
-import { Screen } from '@/components/ui/screen';
-import { ScreenHeader } from '@/components/ui/screen-header';
-import { SectionCard } from '@/components/ui/section-card';
-import { StateView } from '@/components/ui/state-view';
-import { TextField } from '@/components/ui/text-field';
-import { colors } from '@/constants/theme';
+import { AppText } from "@/components/ui/app-text";
+import { ErrorBanner } from "@/components/ui/error-banner";
+import { ModalSheet } from "@/components/ui/modal-sheet";
+import { PrimaryButton } from "@/components/ui/primary-button";
+import { Screen } from "@/components/ui/screen";
+import { ScreenHeader } from "@/components/ui/screen-header";
+import { SectionCard } from "@/components/ui/section-card";
+import { StateView } from "@/components/ui/state-view";
+import { TextField } from "@/components/ui/text-field";
+import { colors } from "@/constants/theme";
 import {
   formatContractNumber,
   formatCurrencyFromCents,
   formatDate,
   formatDateTime,
   formatPhone,
-} from '@/lib/format';
+} from "@/lib/format";
+import { useBackFallback } from "@/lib/navigation";
 
-import { toContractOperationError } from '@/features/contracts/contract-errors';
-import { AuditHistory } from '@/features/contracts/components/audit-history';
-import { ContractStatusPill } from '@/features/contracts/components/contract-status-pill';
-import { PaymentForm } from '@/features/contracts/components/payment-form';
-import { PaymentList } from '@/features/contracts/components/payment-list';
+import { toContractOperationError } from "@/features/contracts/contract-errors";
+import { AuditHistory } from "@/features/contracts/components/audit-history";
+import { ContractDocumentSection } from "@/features/contracts/components/contract-document-section";
+import { ContractStatusPill } from "@/features/contracts/components/contract-status-pill";
+import { PaymentForm } from "@/features/contracts/components/payment-form";
+import { PaymentList } from "@/features/contracts/components/payment-list";
 import {
   cancelFormSchema,
   signFormSchema,
-} from '@/features/contracts/contract-schemas';
-import { eventTypeLabel } from '@/features/contracts/contract-labels';
-import type { ContractOverview } from '@/features/contracts/contract-types';
+} from "@/features/contracts/contract-schemas";
+import { eventTypeLabel } from "@/features/contracts/contract-labels";
+import type { ContractOverview } from "@/features/contracts/contract-types";
 import {
   useAnnulAndReplaceContract,
   useArchiveContract,
@@ -48,26 +44,29 @@ import {
   useContractPayments,
   useDeleteDraft,
   useSignContract,
-} from '@/features/contracts/use-contract-queries';
+} from "@/features/contracts/use-contract-queries";
 
-type ModalKind = 'sign' | 'cancel' | 'annul' | 'payment' | null;
+type ModalKind = "sign" | "cancel" | "annul" | "payment" | null;
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
-    <View className="flex-row items-start justify-between gap-4">
+    <View className="flex-row gap-4 justify-between items-start">
       <AppText className="flex-1 text-label text-ink-muted">{label}</AppText>
-      <AppText className="flex-1 text-right text-body text-ink">{value}</AppText>
+      <AppText className="flex-1 text-right text-body text-ink">
+        {value}
+      </AppText>
     </View>
   );
 }
 
 function formatLocation(contract: ContractOverview): string {
   const parts = [contract.district, contract.city].filter(Boolean);
-  return parts.length > 0 ? parts.join(', ') : 'Sin distrito';
+  return parts.length > 0 ? parts.join(", ") : "Sin distrito";
 }
 
 export default function ContractDetailScreen() {
   const router = useRouter();
+  const handleBack = useBackFallback("/(tabs)/contracts");
   const { id } = useLocalSearchParams<{ id?: string }>();
   const overviewQuery = useContractOverview(id);
   const paymentsQuery = useContractPayments(id);
@@ -81,32 +80,32 @@ export default function ContractDetailScreen() {
   const deleteMutation = useDeleteDraft();
 
   const [modal, setModal] = useState<ModalKind>(null);
-  const [signedByName, setSignedByName] = useState('');
-  const [reason, setReason] = useState('');
+  const [signedByName, setSignedByName] = useState("");
+  const [reason, setReason] = useState("");
   const [modalError, setModalError] = useState<string | null>(null);
 
   const contract = overviewQuery.data;
   const expectedVersion = contract?.version ?? 1;
-  const contractId = id ?? '';
+  const contractId = id ?? "";
 
   function openModal(kind: Exclude<ModalKind, null>) {
     setModalError(null);
     setModal(kind);
-    if (kind === 'sign') {
-      setSignedByName('');
+    if (kind === "sign") {
+      setSignedByName("");
     }
-    if (kind === 'cancel' || kind === 'annul') {
-      setReason('');
+    if (kind === "cancel" || kind === "annul") {
+      setReason("");
     }
   }
 
   async function executeConfirm() {
     try {
       await confirmMutation.mutateAsync({ contractId, expectedVersion });
-      Alert.alert('Contrato confirmado', 'Se asignó el número definitivo.');
+      Alert.alert("Contrato confirmado", "Se asignó el número definitivo.");
     } catch (error) {
       Alert.alert(
-        'No pudimos confirmar',
+        "No pudimos confirmar",
         toContractOperationError(error).message,
       );
     }
@@ -114,12 +113,12 @@ export default function ContractDetailScreen() {
 
   function requestConfirm() {
     Alert.alert(
-      'Confirmar contrato',
-      'Se asignará el número definitivo y quedará pendiente de firma. Ya no podrás editar sus datos.',
+      "Confirmar contrato",
+      "Se asignará el número definitivo y quedará pendiente de firma. Ya no podrás editar sus datos.",
       [
-        { text: 'Cancelar', style: 'cancel' },
+        { text: "Cancelar", style: "cancel" },
         {
-          text: 'Confirmar',
+          text: "Confirmar",
           onPress: () => {
             void executeConfirm();
           },
@@ -131,7 +130,7 @@ export default function ContractDetailScreen() {
   async function executeSign() {
     const parsed = signFormSchema.safeParse({ signedByName });
     if (!parsed.success) {
-      setModalError(parsed.error.issues[0]?.message ?? 'Revisa el nombre.');
+      setModalError(parsed.error.issues[0]?.message ?? "Revisa el nombre.");
       return;
     }
 
@@ -142,7 +141,10 @@ export default function ContractDetailScreen() {
         signedByName: parsed.data.signedByName,
       });
       setModal(null);
-      Alert.alert('Contrato firmado', 'El contrato quedó registrado como firmado.');
+      Alert.alert(
+        "Contrato firmado",
+        "El contrato quedó registrado como firmado.",
+      );
     } catch (error) {
       setModalError(toContractOperationError(error).message);
     }
@@ -151,7 +153,7 @@ export default function ContractDetailScreen() {
   async function executeCancel() {
     const parsed = cancelFormSchema.safeParse({ reason });
     if (!parsed.success) {
-      setModalError(parsed.error.issues[0]?.message ?? 'Revisa el motivo.');
+      setModalError(parsed.error.issues[0]?.message ?? "Revisa el motivo.");
       return;
     }
 
@@ -162,7 +164,7 @@ export default function ContractDetailScreen() {
         reason: parsed.data.reason,
       });
       setModal(null);
-      Alert.alert('Contrato cancelado', 'El motivo quedó registrado.');
+      Alert.alert("Contrato cancelado", "El motivo quedó registrado.");
     } catch (error) {
       setModalError(toContractOperationError(error).message);
     }
@@ -171,7 +173,7 @@ export default function ContractDetailScreen() {
   async function executeAnnul() {
     const parsed = cancelFormSchema.safeParse({ reason });
     if (!parsed.success) {
-      setModalError(parsed.error.issues[0]?.message ?? 'Revisa el motivo.');
+      setModalError(parsed.error.issues[0]?.message ?? "Revisa el motivo.");
       return;
     }
 
@@ -184,14 +186,14 @@ export default function ContractDetailScreen() {
       });
       setModal(null);
       Alert.alert(
-        'Contrato anulado',
-        'Se creó un borrador de reemplazo enlazado al contrato original.',
+        "Contrato anulado",
+        "Se creó un borrador de reemplazo enlazado al contrato original.",
         [
           {
-            text: 'Ver reemplazo',
+            text: "Ver reemplazo",
             onPress: () => {
               router.replace({
-                pathname: '/contracts/[id]',
+                pathname: "/contracts/[id]",
                 params: { id: result.replacement_contract.id },
               });
             },
@@ -206,10 +208,10 @@ export default function ContractDetailScreen() {
   async function executeArchive() {
     try {
       await archiveMutation.mutateAsync({ contractId, expectedVersion });
-      Alert.alert('Contrato archivado', 'Ya no aparecerá en la lista activa.');
+      Alert.alert("Contrato archivado", "Ya no aparecerá en la lista activa.");
     } catch (error) {
       Alert.alert(
-        'No pudimos archivar',
+        "No pudimos archivar",
         toContractOperationError(error).message,
       );
     }
@@ -217,12 +219,12 @@ export default function ContractDetailScreen() {
 
   function requestArchive() {
     Alert.alert(
-      'Archivar contrato',
-      'El contrato se ocultará de la lista activa y quedará solo para consulta.',
+      "Archivar contrato",
+      "El contrato se ocultará de la lista activa y quedará solo para consulta.",
       [
-        { text: 'Cancelar', style: 'cancel' },
+        { text: "Cancelar", style: "cancel" },
         {
-          text: 'Archivar',
+          text: "Archivar",
           onPress: () => {
             void executeArchive();
           },
@@ -234,41 +236,37 @@ export default function ContractDetailScreen() {
   async function executeDelete() {
     try {
       await deleteMutation.mutateAsync(contractId);
-      router.replace('/(tabs)/contracts');
+      router.replace("/(tabs)/contracts");
     } catch (error) {
       Alert.alert(
-        'No pudimos eliminar',
+        "No pudimos eliminar",
         toContractOperationError(error).message,
       );
     }
   }
 
   function requestDelete() {
-    Alert.alert(
-      'Eliminar borrador',
-      'Esta acción no se puede deshacer.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Eliminar',
-          style: 'destructive',
-          onPress: () => {
-            void executeDelete();
-          },
+    Alert.alert("Eliminar borrador", "Esta acción no se puede deshacer.", [
+      { text: "Cancelar", style: "cancel" },
+      {
+        text: "Eliminar",
+        style: "destructive",
+        onPress: () => {
+          void executeDelete();
         },
-      ],
-    );
+      },
+    ]);
   }
 
   if (!id) {
     return (
-      <Screen edges={['top', 'left', 'right', 'bottom']}>
+      <Screen edges={["top", "left", "right", "bottom"]}>
         <View className="px-5 pt-6">
           <StateView
             tone="error"
             title="Contrato no encontrado"
             actionLabel="Volver"
-            onAction={() => router.back()}
+            onAction={handleBack}
           />
         </View>
       </Screen>
@@ -277,7 +275,7 @@ export default function ContractDetailScreen() {
 
   if (overviewQuery.isPending) {
     return (
-      <Screen edges={['top', 'left', 'right', 'bottom']}>
+      <Screen edges={["top", "left", "right", "bottom"]}>
         <View className="px-5 pt-6">
           <StateView loading title="Cargando contrato" />
         </View>
@@ -287,16 +285,16 @@ export default function ContractDetailScreen() {
 
   if (overviewQuery.isError || !contract) {
     return (
-      <Screen edges={['top', 'left', 'right', 'bottom']}>
+      <Screen edges={["top", "left", "right", "bottom"]}>
         <View className="px-5 pt-6">
-          <ScreenHeader title="Contrato" onBack={() => router.back()} />
+          <ScreenHeader title="Contrato" onBack={handleBack} />
           <View className="mt-5">
             <StateView
               tone="error"
               title="No pudimos cargar el contrato"
               description={
                 overviewQuery.error?.message ??
-                'El contrato no está disponible.'
+                "El contrato no está disponible."
               }
               actionLabel="Reintentar"
               onAction={() => {
@@ -313,25 +311,27 @@ export default function ContractDetailScreen() {
   const total = contract.total_amount_cents ?? 0;
   const paid = contract.paid_amount_cents ?? 0;
   const balance = contract.balance_cents ?? total;
-  const progress = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
+  const progress =
+    total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
   const canPay =
-    status === 'draft' || status === 'pending_signature' || status === 'signed';
+    status === "draft" || status === "pending_signature" || status === "signed";
   const hasActions =
-    status === 'draft' ||
-    status === 'pending_signature' ||
-    status === 'signed' ||
-    status === 'cancelled' ||
-    status === 'annulled';
+    status === "draft" ||
+    status === "pending_signature" ||
+    status === "signed" ||
+    status === "cancelled" ||
+    status === "annulled";
 
   return (
-    <Screen edges={['top', 'left', 'right', 'bottom']}>
+    <Screen edges={["top", "left", "right", "bottom"]}>
       <ScrollView
         contentContainerClassName="px-5 pb-10 pt-6"
-        showsVerticalScrollIndicator={false}>
+        showsVerticalScrollIndicator={false}
+      >
         <ScreenHeader
           title={formatContractNumber(contract.contract_number)}
-          subtitle={contract.client_name ?? 'Cliente'}
-          onBack={() => router.back()}
+          subtitle={contract.client_name ?? "Cliente"}
+          onBack={handleBack}
           right={<ContractStatusPill status={status} />}
         />
 
@@ -340,7 +340,7 @@ export default function ContractDetailScreen() {
             Resumen del contrato
           </AppText>
           <AppText className="mt-2 text-body text-ink-muted">
-            {contract.description || 'Sin descripción'}
+            {contract.description || "Sin descripción"}
           </AppText>
 
           <View className="gap-3 mt-4">
@@ -352,7 +352,10 @@ export default function ContractDetailScreen() {
               />
             ) : null}
             {contract.signed_at ? (
-              <InfoRow label="Firmado" value={formatDateTime(contract.signed_at)} />
+              <InfoRow
+                label="Firmado"
+                value={formatDateTime(contract.signed_at)}
+              />
             ) : null}
             {contract.cancelled_at ? (
               <InfoRow
@@ -364,7 +367,7 @@ export default function ContractDetailScreen() {
 
           {contract.cancellation_reason ? (
             <View className="p-3 mt-4 rounded-xl bg-surface-muted">
-              <AppText className="text-label font-semibold text-danger">
+              <AppText className="font-semibold text-label text-danger">
                 Motivo registrado
               </AppText>
               <AppText className="mt-1 text-body text-ink">
@@ -376,7 +379,10 @@ export default function ContractDetailScreen() {
 
         <SectionCard className="mt-4" title="Cliente">
           <View className="gap-3">
-            <InfoRow label="Nombre" value={contract.client_name ?? 'Sin nombre'} />
+            <InfoRow
+              label="Nombre"
+              value={contract.client_name ?? "Sin nombre"}
+            />
             <InfoRow
               label="Celular"
               value={formatPhone(contract.client_phone)}
@@ -388,7 +394,8 @@ export default function ContractDetailScreen() {
                 onPress={() => {
                   void Linking.openURL(`tel:${contract.client_phone}`);
                 }}
-                className="flex-row items-center gap-2 self-start min-h-11">
+                className="flex-row gap-2 items-center self-start min-h-11"
+              >
                 <Phone color={colors.brand} size={18} />
                 <AppText className="font-semibold text-body text-brand-strong">
                   Llamar
@@ -400,27 +407,23 @@ export default function ContractDetailScreen() {
 
         <SectionCard className="mt-4" title="Evento">
           <View className="gap-3">
-            <InfoRow
-              label="Tipo"
-              value={eventTypeLabel(contract.event_type)}
-            />
+            <InfoRow label="Tipo" value={eventTypeLabel(contract.event_type)} />
             <InfoRow
               label="Fecha y hora"
               value={formatDateTime(contract.event_starts_at)}
             />
-            <InfoRow
-              label="Local"
-              value={contract.venue_name || 'Sin local'}
-            />
+            <InfoRow label="Local" value={contract.venue_name || "Sin local"} />
             <InfoRow
               label="Dirección"
-              value={contract.venue_address ?? 'Sin dirección'}
+              value={contract.venue_address ?? "Sin dirección"}
             />
             <InfoRow label="Distrito" value={formatLocation(contract)} />
             <InfoRow
               label="Asistentes"
               value={
-                contract.guest_count ? String(contract.guest_count) : 'No indicado'
+                contract.guest_count
+                  ? String(contract.guest_count)
+                  : "No indicado"
               }
             />
           </View>
@@ -439,14 +442,11 @@ export default function ContractDetailScreen() {
               />
             ) : null}
             <InfoRow label="Pagado" value={formatCurrencyFromCents(paid)} />
-            <InfoRow
-              label="Saldo"
-              value={formatCurrencyFromCents(balance)}
-            />
+            <InfoRow label="Saldo" value={formatCurrencyFromCents(balance)} />
           </View>
 
           <View className="mt-4">
-            <View className="h-2 overflow-hidden rounded-full bg-surface-muted">
+            <View className="overflow-hidden h-2 rounded-full bg-surface-muted">
               <View
                 className="h-full rounded-full bg-success"
                 style={{ width: `${progress}%` }}
@@ -458,12 +458,20 @@ export default function ContractDetailScreen() {
           </View>
         </SectionCard>
 
+        {contract.confirmed_at ? (
+          <ContractDocumentSection
+            className="mt-4"
+            contractId={contractId}
+            contractNumber={contract.contract_number}
+          />
+        ) : null}
+
         {contract.client_visible_notes || contract.internal_notes ? (
           <SectionCard className="mt-4" title="Notas">
             <View className="gap-4">
               {contract.client_visible_notes ? (
                 <View>
-                  <AppText className="text-label font-semibold text-ink">
+                  <AppText className="font-semibold text-label text-ink">
                     Visibles para el cliente
                   </AppText>
                   <AppText className="mt-1 text-body text-ink-muted">
@@ -473,7 +481,7 @@ export default function ContractDetailScreen() {
               ) : null}
               {contract.internal_notes ? (
                 <View>
-                  <AppText className="text-label font-semibold text-ink">
+                  <AppText className="font-semibold text-label text-ink">
                     Internas
                   </AppText>
                   <AppText className="mt-1 text-body text-ink-muted">
@@ -488,14 +496,14 @@ export default function ContractDetailScreen() {
         {hasActions ? (
           <SectionCard className="mt-4" title="Acciones">
             <View className="gap-3">
-              {status === 'draft' ? (
+              {status === "draft" ? (
                 <>
                   <PrimaryButton
                     label="Editar borrador"
                     variant="secondary"
                     onPress={() =>
                       router.push({
-                        pathname: '/contracts/[id]/edit',
+                        pathname: "/contracts/[id]/edit",
                         params: { id: contractId },
                       })
                     }
@@ -509,7 +517,7 @@ export default function ContractDetailScreen() {
                     label="Cancelar contrato"
                     variant="danger"
                     loading={cancelMutation.isPending}
-                    onPress={() => openModal('cancel')}
+                    onPress={() => openModal("cancel")}
                   />
                   <PrimaryButton
                     label="Eliminar borrador"
@@ -520,29 +528,29 @@ export default function ContractDetailScreen() {
                 </>
               ) : null}
 
-              {status === 'pending_signature' ? (
+              {status === "pending_signature" ? (
                 <>
                   <PrimaryButton
                     label="Marcar como firmado"
                     loading={signMutation.isPending}
-                    onPress={() => openModal('sign')}
+                    onPress={() => openModal("sign")}
                   />
                   <PrimaryButton
                     label="Cancelar contrato"
                     variant="danger"
                     loading={cancelMutation.isPending}
-                    onPress={() => openModal('cancel')}
+                    onPress={() => openModal("cancel")}
                   />
                 </>
               ) : null}
 
-              {status === 'signed' ? (
+              {status === "signed" ? (
                 <>
                   <PrimaryButton
                     label="Anular y crear reemplazo"
                     variant="danger"
                     loading={annulMutation.isPending}
-                    onPress={() => openModal('annul')}
+                    onPress={() => openModal("annul")}
                   />
                   <PrimaryButton
                     label="Archivar contrato"
@@ -553,7 +561,7 @@ export default function ContractDetailScreen() {
                 </>
               ) : null}
 
-              {status === 'cancelled' || status === 'annulled' ? (
+              {status === "cancelled" || status === "annulled" ? (
                 <PrimaryButton
                   label="Archivar contrato"
                   variant="secondary"
@@ -589,7 +597,7 @@ export default function ContractDetailScreen() {
               className="mt-4"
               label="Registrar pago"
               variant="secondary"
-              onPress={() => openModal('payment')}
+              onPress={() => openModal("payment")}
             />
           ) : null}
         </SectionCard>
@@ -616,7 +624,7 @@ export default function ContractDetailScreen() {
       </ScrollView>
 
       <ModalSheet
-        visible={modal === 'sign'}
+        visible={modal === "sign"}
         title="Marcar como firmado"
         description="Registra el nombre de quien confirma la firma."
         onClose={() => setModal(null)}
@@ -628,7 +636,8 @@ export default function ContractDetailScreen() {
               void executeSign();
             }}
           />
-        }>
+        }
+      >
         <View className="gap-4">
           {modalError ? <ErrorBanner message={modalError} /> : null}
           <TextField
@@ -642,7 +651,7 @@ export default function ContractDetailScreen() {
       </ModalSheet>
 
       <ModalSheet
-        visible={modal === 'cancel'}
+        visible={modal === "cancel"}
         title="Cancelar contrato"
         description="El contrato cancelado conserva su número si ya lo tenía."
         onClose={() => setModal(null)}
@@ -655,7 +664,8 @@ export default function ContractDetailScreen() {
               void executeCancel();
             }}
           />
-        }>
+        }
+      >
         <View className="gap-4">
           {modalError ? <ErrorBanner message={modalError} /> : null}
           <TextField
@@ -670,7 +680,7 @@ export default function ContractDetailScreen() {
       </ModalSheet>
 
       <ModalSheet
-        visible={modal === 'annul'}
+        visible={modal === "annul"}
         title="Anular y reemplazar"
         description="Se anulará el contrato firmado y se creará un borrador enlazado con los mismos datos."
         onClose={() => setModal(null)}
@@ -683,7 +693,8 @@ export default function ContractDetailScreen() {
               void executeAnnul();
             }}
           />
-        }>
+        }
+      >
         <View className="gap-4">
           {modalError ? <ErrorBanner message={modalError} /> : null}
           <TextField
@@ -698,12 +709,12 @@ export default function ContractDetailScreen() {
       </ModalSheet>
 
       <PaymentForm
-        visible={modal === 'payment'}
+        visible={modal === "payment"}
         contractId={contractId}
         onClose={() => setModal(null)}
         onSaved={() => {
           setModal(null);
-          Alert.alert('Pago registrado', 'El saldo del contrato se actualizó.');
+          Alert.alert("Pago registrado", "El saldo del contrato se actualizó.");
         }}
       />
     </Screen>

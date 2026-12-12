@@ -4,6 +4,10 @@ import { listServiceCatalog } from '@/features/catalog/catalog-service';
 import { listClients } from '@/features/clients/client-service';
 
 import {
+  generateContractPdf,
+  listContractDocuments,
+} from './contract-document-service';
+import {
   annulAndReplaceContract,
   archiveContract,
   cancelContract,
@@ -31,6 +35,8 @@ export const contractKeys = {
     [...contractKeys.all, 'payments', contractId] as const,
   audit: (contractId: string) =>
     [...contractKeys.all, 'audit', contractId] as const,
+  documents: (contractId: string) =>
+    [...contractKeys.all, 'documents', contractId] as const,
   draft: (contractId: string) =>
     [...contractKeys.all, 'draft', contractId] as const,
   clients: ['clients'] as const,
@@ -72,6 +78,14 @@ export function useContractAudit(contractId: string | undefined) {
   return useQuery({
     queryKey: contractKeys.audit(contractId ?? ''),
     queryFn: () => listContractAudit(contractId!),
+    enabled: Boolean(contractId),
+  });
+}
+
+export function useContractDocuments(contractId: string | undefined) {
+  return useQuery({
+    queryKey: contractKeys.documents(contractId ?? ''),
+    queryFn: () => listContractDocuments(contractId!),
     enabled: Boolean(contractId),
   });
 }
@@ -171,6 +185,14 @@ export function useRecordContractPayment() {
   const invalidate = useInvalidateContract();
   return useMutation({
     mutationFn: recordContractPayment,
+    onSuccess: invalidate,
+  });
+}
+
+export function useGenerateContractPdf() {
+  const invalidate = useInvalidateContract();
+  return useMutation({
+    mutationFn: generateContractPdf,
     onSuccess: invalidate,
   });
 }

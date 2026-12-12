@@ -29,7 +29,7 @@
 ## Storage Model
 
 - **PostgreSQL (Supabase)**: `clients`, `events`, `service_catalog`, `contract_templates`, `contracts`, `contract_payments`, `contract_documents`, `contract_audit_log`, `contract_counters` y `brand_settings`. Todos los registros de negocio incluyen `created_at` y `updated_at`; no existe una tabla de usuarios ni roles. `contracts` incluye `version` para bloqueo optimista.
-- **Supabase Storage**: bucket privado `contract-documents` para PDFs generados y, si se aprueba el requisito, evidencias de firma. Los archivos se organizan por `contract_id` y versión, y se protegen con políticas equivalentes a las del contrato. El logo y la firma de la representante son activos de marca versionados, no evidencia de firma del cliente.
+- **Supabase Storage**: bucket privado `contract-documents` para PDFs generados y, si se aprueba el requisito, evidencias de firma. Los archivos se organizan por `contract_id` y versión, y se protegen con políticas equivalentes a las del contrato. Bucket privado `brand-assets` para `logo.png` y `signature.png`; solo la Edge Function lo lee con `service_role`. El logo y la firma de la representante son activos de marca versionados, no evidencia de firma del cliente.
 - **SecureStore del dispositivo**: únicamente tokens de sesión gestionados por Supabase y secretos locales estrictamente necesarios; nunca contratos como fuente de verdad.
 
 Los importes se guardan como enteros en céntimos para evitar errores de punto flotante. El pago se modela en `contract_payments` (append-only): el "a cuenta" y el saldo se derivan de `sum(amount_cents)` y nunca se editan como columnas del contrato. El saldo se calcula en servidor como `total_amount_cents − sum(pagos)`; un contrato no puede recibir pagos que superen el total. Un contrato conserva una instantánea de la plantilla y cláusulas para que cambios posteriores no alteren documentos históricos. La especificación detallada de campos impresos está en `context/contract-template.md`.
@@ -49,28 +49,33 @@ Los importes se guardan como enteros en céntimos para evitar errores de punto f
 ### Configuración de marca
 
 - `brand_settings` es una fila única con `business_name`, `phone`, `whatsapp`, `social_links` (JSONB), `logo_storage_path`, `signature_storage_path`, `updated_at`.
-- Al confirmar un contrato, estos valores se copian a `template_snapshot.brand_snapshot` para que los PDF históricos conserven la marca vigente al momento de la emisión.
-- La generación del PDF se bloquea si faltan logo, firma de la representante o datos de contacto obligatorios.
+- Al confirmar un contrato, estos valores se copian a `template_snapshot.brand` para que los PDF históricos conserven la marca vigente al momento de la emisión. Las rutas apuntan al bucket privado `brand-assets`.
+- La generación del PDF se bloquea si faltan logo, firma de la representante o datos de contacto obligatorios. Para snapshots anteriores al bucket `brand-assets`, la Edge Function usa las rutas actuales de `brand_settings` como fallback.
+- Los placeholders de `assets/brand/` se suben al bucket como datos de desarrollo; los archivos oficiales los reemplazan sin cambios de código.
 
 ### Pagos
 
 - `contract_payments` registra `contract_id`, `amount_cents`, `kind` (`deposit` | `balance`), `method` (`cash` | `yape` | `plin` | `bank_transfer` | `other`), `paid_at`, `note`, `created_at`.
 - El primer pago suele ser el adelanto, pero el modelo admite cualquier secuencia de abonos.
-- El PDF confirmado congela el "a cuenta" y el saldo del momento de la firma; los abonos posteriores se reflejan en el detalle y la auditoría, no en el documento ya emitido.
+- Al confirmar, `template_snapshot.financials` congela `paid_amount_cents` y `balance_cents`. El PDF usa esos valores; los abonos posteriores se reflejan en el detalle y la auditoría, no en el documento ya emitido. Para snapshots anteriores a Feature 005 se calculan los pagos actuales en la primera generación.
 
 ### Plantillas y documentos
 
 - `contract_templates` guarda versiones inmutables (`version`, `conditions` en JSONB, `brand_snapshot`, `is_active`). Ajustes crea una versión nueva; nunca actualiza una existente. Solo una versión está activa.
 - `contracts` referencia `template_id` y guarda `template_snapshot` al confirmar.
-- `contract_documents` registra `contract_id`, `storage_path`, `sha256`, `template_version` y `generated_at`.
-- El PDF lo genera la Edge Function `generate-contract-pdf` desde el snapshot y se entrega con signed URL de corta duración; la app ofrece descarga y compartir por WhatsApp.
-- El PDF usa fuentes estándar (`Times-Roman` para cuerpo y `Helvetica-Bold` para títulos) para no depender de fuentes embebidas en el MVP.
+- `contract_documents` registra `contract_id`, `storage_path`, `sha256`, `template_version` y `generated_at`; su escritura está reservada a la Edge Function con `service_role`.
+- El PDF lo genera la Edge Function `generate-contract-pdf` desde el snapshot y se entrega con signed URL de 15 minutos; la app ofrece apertura/descarga y compartir por la hoja nativa, que incluye WhatsApp.
+- La generación es idempotente por `(contract_id, template_version)`: si el documento ya existe, se devuelve el registro y una nueva signed URL sin crear otro archivo.
+- El PDF se almacena en `contract-documents/<contract_id>/v<template_version>/contrato-<numero>.pdf` y usa fuentes estándar (`Times-Roman` para cuerpo y `Helvetica-Bold` para títulos) para no depender de fuentes embebidas en el MVP.
+- La Edge Function verifica el JWT con `auth.getUser()` y que `owner_id` coincida con `auth.uid()`; la `service_role` key nunca sale del servidor.
 
 ### Entornos y activos
 
 - El MVP usa un proyecto Supabase remoto; las migraciones se versionan en `supabase/migrations` y se aplican con Supabase CLI. Docker local es opcional.
 - Las variables públicas `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY` viven en `.env.local` y en EAS; `SUPABASE_SERVICE_ROLE_KEY` solo existe en Edge Functions y secretos del servidor.
 - Los activos visuales de la app viven en `assets/brand/` (`logo.png`, `signature.png`, iconos, splash y favicon). Los placeholders de desarrollo deben sustituirse por los archivos oficiales antes de producción.
+- El PDF no lee `assets/brand/` directamente: usa `brand-assets/logo.png` y `brand-assets/signature.png`, referenciados en `brand_settings` y copiados al snapshot.
+- Las Edge Functions reciben `SUPABASE_URL`, `SUPABASE_ANON_KEY`/`SUPABASE_PUBLISHABLE_KEY` y `SUPABASE_SERVICE_ROLE_KEY`/`SUPABASE_SECRET_KEY` desde el runtime de Supabase; no se versionan secretos.
 
 ## Single-Operator Access Model
 

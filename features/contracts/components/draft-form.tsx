@@ -228,28 +228,40 @@ export function DraftForm({ contractId, onSaved, onBack }: DraftFormProps) {
   const catalog = catalogQuery.data ?? [];
   const busy = isSubmitting || createMutation.isPending || updateMutation.isPending;
 
-  const onSubmit = handleSubmit(async (values) => {
-    setSubmitError(null);
+  const onSubmit = handleSubmit(
+    async (values) => {
+      setSubmitError(null);
 
-    try {
-      const payload = draftFormValuesToPayload(values);
+      try {
+        const payload = draftFormValuesToPayload(values);
 
-      if (contractId && draftQuery.data) {
-        await updateMutation.mutateAsync({
-          ...payload,
-          contractId,
-          expectedVersion: draftQuery.data.contract.version,
-        });
-        onSaved(contractId);
-        return;
+        if (contractId && draftQuery.data) {
+          await updateMutation.mutateAsync({
+            ...payload,
+            contractId,
+            expectedVersion: draftQuery.data.contract.version,
+          });
+          onSaved(contractId);
+          return;
+        }
+
+        const created = await createMutation.mutateAsync(payload);
+        onSaved(created.id);
+      } catch (error) {
+        setSubmitError(toContractOperationError(error).message);
       }
-
-      const created = await createMutation.mutateAsync(payload);
-      onSaved(created.id);
-    } catch (error) {
-      setSubmitError(toContractOperationError(error).message);
-    }
-  });
+    },
+    (errors) => {
+      const firstError = Object.values(errors).find(
+        (error) => error?.message,
+      )?.message;
+      setSubmitError(
+        firstError
+          ? `Revisa los campos marcados: ${firstError}`
+          : 'Revisa los campos marcados antes de guardar.',
+      );
+    },
+  );
 
   if (isEditing && draftQuery.isPending) {
     return <StateView loading title="Cargando borrador" />;
@@ -304,12 +316,6 @@ export function DraftForm({ contractId, onSaved, onBack }: DraftFormProps) {
         Completa los datos del cliente, el evento y el acuerdo. Guardar no
         confirma el contrato ni consume número.
       </AppText>
-
-      {submitError ? (
-        <View className="mt-5">
-          <ErrorBanner message={submitError} />
-        </View>
-      ) : null}
 
       <SectionCard className="mt-5" title="Cliente">
         <View className="gap-4">
@@ -560,6 +566,11 @@ export function DraftForm({ contractId, onSaved, onBack }: DraftFormProps) {
       </SectionCard>
 
       <View className="mt-6">
+        {submitError ? (
+          <View className="mb-4">
+            <ErrorBanner message={submitError} />
+          </View>
+        ) : null}
         <PrimaryButton
           label={isEditing ? 'Guardar cambios' : 'Guardar borrador'}
           loading={busy}

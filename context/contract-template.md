@@ -65,13 +65,15 @@ El documento conserva dos espacios: `Firma Cliente` y `Firma Representante`.
 
 Todo PDF confirmado muestra siempre el bloque de marca de Anggely Kids:
 
-- Logo oficial en PNG (`assets/brand/logo.png`; en producción, `brand_settings.logo_storage_path`).
-- Firma de la representante en PNG (`assets/brand/signature.png`; en producción, `brand_settings.signature_storage_path`).
+- Logo oficial en PNG, almacenado en el bucket privado `brand-assets` y referenciado por `brand_settings.logo_storage_path`.
+- Firma de la representante en PNG, almacenada en `brand-assets` y referenciada por `brand_settings.signature_storage_path`.
 - Nombre comercial: `Anggely Kids Shows y Eventos`.
 - Teléfono/WhatsApp vigente.
 - Enlaces o identificadores vigentes de redes sociales.
 
-Estos datos se administran en Ajustes como configuración de marca (`brand_settings`) y se copian al snapshot del contrato al confirmarlo. De esta forma, los contratos históricos conservan los datos de contacto que tenían cuando fueron emitidos. La generación del PDF se bloquea si falta el logo, la firma de la representante o los datos de contacto obligatorios.
+Estos datos se administran en Ajustes como configuración de marca (`brand_settings`) y se copian al snapshot del contrato al confirmarlo. De esta forma, los contratos históricos conservan los datos de contacto que tenían cuando fueron emitidos. La generación del PDF se bloquea si falta el logo, la firma de la representante o los datos de contacto obligatorios. Para snapshots creados antes de Feature 005, la Edge Function toma las rutas de logo y firma de la configuración actual como fallback.
+
+El documento se genera una sola vez por contrato y versión de plantilla. La Edge Function `generate-contract-pdf` construye un PDF A4 con encabezado, datos del contrato, descripción, importes, notas visibles, condiciones, firmas y pie de marca; lo registra en `contract_documents` con SHA-256 y lo entrega con una signed URL de 15 minutos.
 
 ## Typography
 
@@ -99,6 +101,9 @@ Fuente: [paquetes de Anggely Kids](https://anggelykids-landingpage.vercel.app/pa
 - La firma de la representante se usa como PNG estático.
 - El PDF se genera en una Edge Function y se ofrece descarga y compartir por WhatsApp.
 - El documento usa fuentes estándar del PDF en el MVP.
+- El logo y la firma viven en el bucket privado `brand-assets`; los placeholders de `assets/brand/` se usan para cargar los archivos de desarrollo.
+- La generación es idempotente por contrato y versión de plantilla; la signed URL dura 15 minutos.
+- El snapshot congela `paid_amount_cents` y `balance_cents` al confirmar el contrato.
 
 ## External Dependencies
 

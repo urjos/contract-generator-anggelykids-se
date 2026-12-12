@@ -45,8 +45,16 @@ Carpeta única para las imágenes de la app y del PDF. Los archivos actuales son
 ## Uso en la app y en el PDF
 
 - La app puede usar estos archivos para iconos, splash y previsualizaciones locales.
-- La Edge Function que genera el PDF no lee `assets/brand/`; usa los archivos subidos a Supabase Storage y referenciados por `brand_settings.logo_storage_path` y `brand_settings.signature_storage_path`.
+- La Edge Function que genera el PDF no lee `assets/brand/`; usa los archivos del bucket privado `brand-assets`, referenciados por `brand_settings.logo_storage_path` y `brand_settings.signature_storage_path`.
 - Los archivos locales son la fuente para subir los oficiales a Storage y el fallback de desarrollo.
+- Para cargar los placeholders o los archivos oficiales:
+
+```bash
+npx supabase storage cp assets/brand/logo.png ss:///brand-assets/logo.png --remote --experimental --yes
+npx supabase storage cp assets/brand/signature.png ss:///brand-assets/signature.png --remote --experimental --yes
+```
+
+- `brand_settings.logo_storage_path` y `signature_storage_path` deben contener `logo.png` y `signature.png` respectivamente. Al confirmar un contrato, esas rutas se copian al snapshot.
 
 ## Datos que no van en imágenes
 

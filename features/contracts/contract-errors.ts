@@ -24,6 +24,19 @@ const MESSAGES: Record<string, string> = {
   payment_exceeds_total: 'El pago supera el saldo pendiente del contrato.',
   append_only_table: 'Esta operación no está permitida.',
   immutable_table: 'Esta operación no está permitida.',
+  unauthorized: 'Inicia sesión nuevamente para generar el documento.',
+  contract_pdf_not_confirmed:
+    'Confirma el contrato antes de generar el PDF.',
+  contract_pdf_brand_missing:
+    'Completa logo, firma y datos de contacto de marca antes de generar el PDF.',
+  contract_pdf_generation_failed:
+    'No pudimos generar el PDF. Inténtalo de nuevo.',
+  contract_pdf_storage_failed:
+    'No pudimos guardar el PDF. Inténtalo de nuevo.',
+  contract_pdf_open_unavailable:
+    'No hay una aplicación disponible para abrir el PDF.',
+  contract_pdf_share_unavailable:
+    'Compartir no está disponible en este dispositivo.',
   PGRST116: 'El registro ya no está disponible.',
 };
 

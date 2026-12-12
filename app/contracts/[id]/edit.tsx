@@ -1,13 +1,16 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
 import { Screen } from '@/components/ui/screen';
 import { StateView } from '@/components/ui/state-view';
 import { DraftForm } from '@/features/contracts/components/draft-form';
+import { useBackFallback } from '@/lib/navigation';
 
 export default function EditContractScreen() {
-  const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
+  const handleBack = useBackFallback(
+    id ? { pathname: '/contracts/[id]', params: { id } } : '/(tabs)/contracts',
+  );
 
   if (!id) {
     return (
@@ -18,7 +21,7 @@ export default function EditContractScreen() {
             title="Contrato no encontrado"
             description="Vuelve al listado e inténtalo de nuevo."
             actionLabel="Volver"
-            onAction={() => router.back()}
+            onAction={handleBack}
           />
         </View>
       </Screen>
@@ -29,8 +32,8 @@ export default function EditContractScreen() {
     <Screen edges={['top', 'left', 'right', 'bottom']}>
       <DraftForm
         contractId={id}
-        onBack={() => router.back()}
-        onSaved={() => router.back()}
+        onBack={handleBack}
+        onSaved={handleBack}
       />
     </Screen>
   );

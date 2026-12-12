@@ -4,11 +4,11 @@ Actualiza este archivo al completar cada cambio significativo.
 
 ## Current Phase
 
-Fase 4 — Operaciones de contratos concluida. Features 001, 002, 003, 004 y 004b implementadas y verificadas en Android. La 004 cubre listado, búsqueda, borrador, detalle, pagos, historial y acciones; la 004b agrega la configuración de datos de marca en Ajustes. `typecheck`, `lint` y `export:android` pasan.
+Fase 5 — Documento contractual concluida. Features 001, 002, 003, 004, 004b y 005 están implementadas y verificadas en Android. La prueba manual confirmó la generación, apertura y compartición por WhatsApp del PDF. `typecheck`, `lint` y `export:android` pasan.
 
 ## Current Goal
 
-Abrir Feature 005 (PDF desde el snapshot y Edge Function). Mantener como pendiente externo la redirect URL `anggelykids://reset-password` en Supabase y la creación de un branch/entorno de pruebas para pgTAP antes de operar con datos reales.
+Abrir Feature 006 (plantillas versionadas editables desde Ajustes y catálogo de paquetes administrable). Mantener como pendiente externo la redirect URL `anggelykids://reset-password` en Supabase y la creación de un branch/entorno de pruebas para pgTAP antes de operar con datos reales.
 
 ## Completed
 
@@ -83,8 +83,23 @@ Abrir Feature 005 (PDF desde el snapshot y Edge Function). Mantener como pendien
 - El formulario normaliza teléfonos a `+51` y exige exactamente 9 dígitos; actualiza la fila existente o la crea si falta.
 - Actualizado el mensaje de `contract_brand_unavailable` para dirigir a Ajustes.
 - Verificados `npm run typecheck`, `npm run lint` y `npm run export:android`.
+- Agregado fallback de navegación segura (`lib/navigation.ts`: `goBackOrReplace` y `useBackFallback`) en `app/contracts/[id]/index.tsx` y `app/contracts/[id]/edit.tsx` para redirigir cuando `router.canGoBack()` es `false` (por ejemplo tras `router.replace` desde `Crear` o anulación).
 - Aplicada la migración `20261103000900` al proyecto remoto; los grants de `select`, `insert` y `update` se verificaron con `has_table_privilege` y con un insert/update bajo el rol `authenticated` dentro de una transacción con rollback.
 - Verificada manualmente en Android la configuración de marca y el recorrido completo de Feature 004: listado, borrador, detalle, pagos y acciones de estado. Feature 004 y 004b cerradas.
+- Creada `context/feature-specs/005-pdf-edge-function.md` con el diseño de generación, Storage, idempotencia, descarga y compartición.
+- Creada y aplicada la migración `20261103001000_pdf_document_generation.sql`: bucket privado `brand-assets` y `build_contract_snapshot` con `financials.paid_amount_cents` y `financials.balance_cents`.
+- Creada la prueba `007_contract_documents.test.sql` para bucket, snapshot financiero, RLS e idempotencia; las suites pgTAP pasan contra el proyecto remoto.
+- Implementada y desplegada la Edge Function `generate-contract-pdf` con `pdf-lib`, autenticación por JWT, validación de propietario, snapshot, `service_role`, SHA-256 e idempotencia por `(contract_id, template_version)`.
+- La función escribe en `contract-documents/<contract_id>/v<template_version>/contrato-<numero>.pdf`, devuelve una signed URL de 15 minutos y rechaza contratos sin confirmar o sin snapshot.
+- Creados `contract-document-types.ts`, `contract-document-schemas.ts`, `contract-document-service.ts` y `components/contract-document-section.tsx`.
+- Integrada la sección `Documento` en el detalle del contrato confirmado, con estados de generación, apertura/descarga y compartir por la hoja nativa (incluye WhatsApp).
+- Instalados `expo-file-system` y `expo-sharing`; `supabase/functions/**` excluido de TypeScript y ESLint del cliente.
+- Subidos los placeholders `assets/brand/logo.png` y `assets/brand/signature.png` al bucket `brand-assets`; `brand_settings` apunta a `logo.png` y `signature.png`.
+- Verificada la función con un usuario y contrato temporales: PDF `%PDF-` de 455 KB, SHA-256 registrado, signed URL `200`, segunda invocación idempotente y misma ruta. Los datos de prueba se limpiaron y el proyecto volvió a 1 contrato archivado, 0 documentos y 0 PDFs.
+- Verificados `npm run typecheck`, `npm run lint` y `npm run export:android`.
+- Agregado fallback de navegación segura (`lib/navigation.ts`: `goBackOrReplace` y `useBackFallback`) en `app/contracts/[id]/index.tsx` y `app/contracts/[id]/edit.tsx` para redirigir cuando `router.canGoBack()` es `false` (por ejemplo tras `router.replace` desde `Crear` o anulación).
+- Corregido el feedback del formulario de borrador: si la validación falla, muestra el primer error junto a **Guardar borrador** en lugar de no reaccionar. La causa era que los errores quedaban fuera de la vista.
+- Verificada manualmente en Android la Feature 005 completa: generación del PDF, apertura/descarga y compartición por WhatsApp. Feature 005 cerrada.
 
 ## In Progress
 
@@ -92,10 +107,12 @@ Abrir Feature 005 (PDF desde el snapshot y Edge Function). Mantener como pendien
 
 ## Next Up
 
-1. Confirmar `anggelykids://reset-password` y la URL de desarrollo de Expo en las redirect URLs de Supabase.
-2. Crear un branch o proyecto de pruebas y mover allí la ejecución de `npm run db:test:remote` antes de cargar datos reales.
-3. Implementar Feature 005: PDF desde `template_snapshot`, Edge Function, `contract_documents`, descarga y WhatsApp.
-4. Mantener `npm run db:test:remote`, `npm run typecheck`, `npm run lint` y `npm run export:android` en verde antes de abrir cada feature.
+1. Crear `context/feature-specs/006-plantillas-y-catalogo.md` y definir el alcance de plantillas versionadas y catálogo administrable.
+2. Implementar la unidad de esquema para crear versiones de plantilla y administrar el catálogo sin alterar contratos históricos.
+3. Implementar la UI de Ajustes para plantillas y catálogo.
+4. Confirmar `anggelykids://reset-password` y la URL de desarrollo de Expo en las redirect URLs de Supabase.
+5. Crear un branch o proyecto de pruebas y mover allí la ejecución de `npm run db:test:remote` antes de cargar datos reales.
+6. Mantener `npm run db:test:remote`, `npm run typecheck`, `npm run lint` y `npm run export:android` en verde antes de abrir cada feature.
 
 ## Resolved Questions
 
@@ -126,6 +143,9 @@ Abrir Feature 005 (PDF desde el snapshot y Edge Function). Mantener como pendien
 | 23  | Estado remoto de la UI           | TanStack Query administra listado, detalle, pagos, auditoría, clientes y catálogo; las mutaciones invalidan todas las consultas de contratos.                                   |
 | 24  | Pagos en borradores              | La UI permite registrar pagos mientras el contrato siga en `draft`; el adelanto puede existir antes de confirmar y la RPC valida el total.                                    |
 | 25  | Edición de datos de marca        | `brand_settings` se edita desde Ajustes con `insert`/`update` directos bajo RLS; la fila es única por propietario y se crea si no existe antes de confirmar.                    |
+| 26  | Idempotencia del PDF             | Un documento por `(contract_id, template_version)`; si ya existe se devuelve el registro y una nueva signed URL sin regenerar el archivo.                                       |
+| 27  | Ubicación de logo y firma        | Bucket privado `brand-assets` con `logo.png` y `signature.png`; sus rutas se copian al snapshot y la Edge Function usa `brand_settings` como fallback para snapshots antiguos.   |
+| 28  | Importes congelados en el PDF    | Al confirmar se guardan `financials.paid_amount_cents` y `financials.balance_cents` en el snapshot; los abonos posteriores no modifican el PDF emitido.                        |
 
 ## Open Questions
 
