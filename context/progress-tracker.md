@@ -4,11 +4,11 @@ Actualiza este archivo al completar cada cambio significativo.
 
 ## Current Phase
 
-Fase 5 — Documento contractual concluida. Features 001, 002, 003, 004, 004b y 005 están implementadas y verificadas en Android. La prueba manual confirmó la generación, apertura y compartición por WhatsApp del PDF. `typecheck`, `lint` y `export:android` pasan.
+Fase 6 — Plantillas y catálogo cerrada. Features 001 a 006 están cerradas y verificadas en Android. `typecheck`, `lint`, `export:android` y las ocho suites pgTAP pasan.
 
 ## Current Goal
 
-Abrir Feature 006 (plantillas versionadas editables desde Ajustes y catálogo de paquetes administrable). Mantener como pendiente externo la redirect URL `anggelykids://reset-password` en Supabase y la creación de un branch/entorno de pruebas para pgTAP antes de operar con datos reales.
+Definir e implementar la Feature 007. Mantener como pendientes externos la redirect URL `anggelykids://reset-password` en Supabase y la creación de un branch/entorno de pruebas para pgTAP antes de operar con datos reales.
 
 ## Completed
 
@@ -84,6 +84,7 @@ Abrir Feature 006 (plantillas versionadas editables desde Ajustes y catálogo de
 - Actualizado el mensaje de `contract_brand_unavailable` para dirigir a Ajustes.
 - Verificados `npm run typecheck`, `npm run lint` y `npm run export:android`.
 - Agregado fallback de navegación segura (`lib/navigation.ts`: `goBackOrReplace` y `useBackFallback`) en `app/contracts/[id]/index.tsx` y `app/contracts/[id]/edit.tsx` para redirigir cuando `router.canGoBack()` es `false` (por ejemplo tras `router.replace` desde `Crear` o anulación).
+- Actualizado `features/brand/components/brand-settings-form.tsx` para mostrar `Datos de marca` en solo lectura y habilitar la edición mediante un botón `Editar` (encima de `Guardar datos de marca`) que abre un `ModalSheet`.
 - Aplicada la migración `20261103000900` al proyecto remoto; los grants de `select`, `insert` y `update` se verificaron con `has_table_privilege` y con un insert/update bajo el rol `authenticated` dentro de una transacción con rollback.
 - Verificada manualmente en Android la configuración de marca y el recorrido completo de Feature 004: listado, borrador, detalle, pagos y acciones de estado. Feature 004 y 004b cerradas.
 - Creada `context/feature-specs/005-pdf-edge-function.md` con el diseño de generación, Storage, idempotencia, descarga y compartición.
@@ -98,21 +99,34 @@ Abrir Feature 006 (plantillas versionadas editables desde Ajustes y catálogo de
 - Verificada la función con un usuario y contrato temporales: PDF `%PDF-` de 455 KB, SHA-256 registrado, signed URL `200`, segunda invocación idempotente y misma ruta. Los datos de prueba se limpiaron y el proyecto volvió a 1 contrato archivado, 0 documentos y 0 PDFs.
 - Verificados `npm run typecheck`, `npm run lint` y `npm run export:android`.
 - Agregado fallback de navegación segura (`lib/navigation.ts`: `goBackOrReplace` y `useBackFallback`) en `app/contracts/[id]/index.tsx` y `app/contracts/[id]/edit.tsx` para redirigir cuando `router.canGoBack()` es `false` (por ejemplo tras `router.replace` desde `Crear` o anulación).
+- Actualizado `features/brand/components/brand-settings-form.tsx` para mostrar `Datos de marca` en solo lectura y habilitar la edición mediante un botón `Editar` (encima de `Guardar datos de marca`) que abre un `ModalSheet`.
 - Corregido el feedback del formulario de borrador: si la validación falla, muestra el primer error junto a **Guardar borrador** en lugar de no reaccionar. La causa era que los errores quedaban fuera de la vista.
 - Verificada manualmente en Android la Feature 005 completa: generación del PDF, apertura/descarga y compartición por WhatsApp. Feature 005 cerrada.
+- Creada `context/feature-specs/006-plantillas-y-catalogo.md` con el diseño de versiones de plantilla y catálogo administrable.
+- Creada y aplicada la migración `20261103001100_template_versions_and_catalog.sql` con `create_contract_template_version`, validación de condiciones, advisory lock por propietario y un índice de orden para el catálogo.
+- Creada y aplicada la migración `20261103001200_template_version_function_fix.sql` para corregir la normalización de condiciones detectada por pgTAP.
+- Implementados `template-types.ts`, `template-schemas.ts`, `template-errors.ts`, `template-service.ts` y `use-templates.ts`.
+- Implementada la sección **Plantilla del contrato** en Ajustes con versión activa, edición por líneas, creación de versión nueva, aviso de inmutabilidad e historial de solo lectura.
+- Ampliado `features/catalog` con tipos, schemas, errores, etiquetas de categoría, listado completo, alta, edición y activación/desactivación.
+- Implementadas las secciones **Catálogo de paquetes** y su formulario modal en Ajustes; se retiró la tarjeta “Próximamente”.
+- Las mutaciones del catálogo invalidan también el listado activo que usa el formulario de contratos.
+- Creada la prueba `008_templates_and_catalog.test.sql` con 25 aserciones; las ocho suites pgTAP pasan contra el proyecto remoto (211 aserciones).
+- Corregida la prueba `007_contract_documents.test.sql` para que la inserción de los activos de marca sea idempotente cuando `brand-assets` ya contiene los placeholders.
+- Regenerado `types/database.ts` desde el remoto con la RPC nueva; `npm run typecheck`, `npm run lint` y `npm run export:android` pasan.
+- Verificación manual en Android de Feature 006 completada y confirmada por la responsable el 2026-12-28: versionado e historial de plantilla, conservación de contratos confirmados, alta/edición/activación de paquetes y conservación del snapshot de contratos. Feature 006 cerrada.
 
 ## In Progress
 
-- Ninguna implementación bloqueada. Pendientes externos: confirmar la redirect URL `anggelykids://reset-password` en el dashboard de Supabase y crear un branch/entorno de pruebas antes de cargar datos reales.
+- Sin trabajo de implementación en curso.
+- Pendientes externos: confirmar la redirect URL `anggelykids://reset-password` en el dashboard de Supabase y crear un branch/entorno de pruebas antes de cargar datos reales.
 
 ## Next Up
 
-1. Crear `context/feature-specs/006-plantillas-y-catalogo.md` y definir el alcance de plantillas versionadas y catálogo administrable.
-2. Implementar la unidad de esquema para crear versiones de plantilla y administrar el catálogo sin alterar contratos históricos.
-3. Implementar la UI de Ajustes para plantillas y catálogo.
-4. Confirmar `anggelykids://reset-password` y la URL de desarrollo de Expo en las redirect URLs de Supabase.
-5. Crear un branch o proyecto de pruebas y mover allí la ejecución de `npm run db:test:remote` antes de cargar datos reales.
-6. Mantener `npm run db:test:remote`, `npm run typecheck`, `npm run lint` y `npm run export:android` en verde antes de abrir cada feature.
+1. Confirmar `anggelykids://reset-password` y la URL de desarrollo de Expo en las redirect URLs de Supabase.
+2. Crear un branch o proyecto de pruebas y mover allí la ejecución de `npm run db:test:remote` antes de cargar datos reales.
+3. Mantener `npm run db:test:remote`, `npm run typecheck`, `npm run lint` y `npm run export:android` en verde antes de abrir cada feature.
+4. Definir la Feature 007; candidatos: reverso de pagos con motivo, retención o exportación operativa.
+5. Antes de operar con datos reales, revisar los residuos de la verificación en el catálogo remoto: restaurar **Básico** a S/ 250.00 y decidir si se conserva **Prueba 006** inactivo.
 
 ## Resolved Questions
 
@@ -146,6 +160,8 @@ Abrir Feature 006 (plantillas versionadas editables desde Ajustes y catálogo de
 | 26  | Idempotencia del PDF             | Un documento por `(contract_id, template_version)`; si ya existe se devuelve el registro y una nueva signed URL sin regenerar el archivo.                                       |
 | 27  | Ubicación de logo y firma        | Bucket privado `brand-assets` con `logo.png` y `signature.png`; sus rutas se copian al snapshot y la Edge Function usa `brand_settings` como fallback para snapshots antiguos.   |
 | 28  | Importes congelados en el PDF    | Al confirmar se guardan `financials.paid_amount_cents` y `financials.balance_cents` en el snapshot; los abonos posteriores no modifican el PDF emitido.                        |
+| 29  | Edición de plantilla             | Ajustes crea una versión nueva mediante `create_contract_template_version`; la anterior se desactiva en la misma transacción y las versiones emitidas nunca se editan ni se borran. |
+| 30  | Administración del catálogo      | Alta y edición directas bajo RLS; retirar un paquete significa `is_active = false`, sin `DELETE`, para conservar referencias históricas.                                         |
 
 ## Open Questions
 
@@ -201,3 +217,8 @@ Ninguna bloquea el desarrollo. Quedan dependencias externas y decisiones para fe
 - La migración `00900` solo agrega los grants de escritura de `brand_settings`; las políticas RLS ya existentes restringen la fila a `owner_id = auth.uid()` e `id = 1`.
 - La confirmación de contratos fallaba con `contract_brand_unavailable` porque el seed no crea marca; ahora Ajustes crea la fila con nombre comercial, teléfono, WhatsApp y redes opcionales.
 - La responsable confirmó en Android que la Feature 004 y la configuración de marca funcionan; la fase 4 queda cerrada.
+- La migración `01100` se aplicó con un alias incorrecto en la normalización de condiciones; la migración `01200` lo reemplaza. No se editó la migración ya aplicada.
+- La UI de plantilla usa una condición por línea; el servidor recorta, valida y conserva el orden del arreglo.
+- La administración del catálogo usa la misma clave de consulta `['catalog']` como prefijo, de modo que activar o desactivar refresca tanto la vista de Ajustes como el selector del formulario de contratos.
+- La prueba `007` ahora inserta los activos de `brand-assets` con `on conflict do nothing`; los placeholders reales ya existen en Storage.
+- La verificación manual de Feature 006 se completó y confirmó el 2026-12-28. En el remoto, al cierre, la plantilla activa sigue siendo la v1; el catálogo conserva `Prueba 006` inactivo (S/ 2.50, orden 30) y **Básico** en S/ 251.00, pendiente de restaurar a S/ 250.00 antes de operar con datos reales.

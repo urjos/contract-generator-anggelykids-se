@@ -1,28 +1,28 @@
-import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { FlatList, RefreshControl, View } from 'react-native';
+import { useRouter } from "expo-router";
+import { useMemo, useState } from "react";
+import { FlatList, RefreshControl, View } from "react-native";
 
-import { AppText } from '@/components/ui/app-text';
-import { Screen } from '@/components/ui/screen';
-import { StateView } from '@/components/ui/state-view';
-import { colors } from '@/constants/theme';
-import { ContractCard } from '@/features/contracts/components/contract-card';
-import { ContractFilters } from '@/features/contracts/components/contract-filters';
-import type { ContractStatus } from '@/features/contracts/contract-types';
-import { useContracts } from '@/features/contracts/use-contract-queries';
-import { useDebouncedValue } from '@/lib/use-debounced-value';
+import { AppText } from "@/components/ui/app-text";
+import { Screen } from "@/components/ui/screen";
+import { StateView } from "@/components/ui/state-view";
+import { colors } from "@/constants/theme";
+import { ContractCard } from "@/features/contracts/components/contract-card";
+import { ContractFilters } from "@/features/contracts/components/contract-filters";
+import type { ContractStatus } from "@/features/contracts/contract-types";
+import { useContracts } from "@/features/contracts/use-contract-queries";
+import { useDebouncedValue } from "@/lib/use-debounced-value";
 
 export default function ContractsScreen() {
   const router = useRouter();
-  const [search, setSearch] = useState('');
-  const [status, setStatus] = useState<ContractStatus | 'all'>('all');
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState<ContractStatus | "all">("all");
   const [includeArchived, setIncludeArchived] = useState(false);
   const debouncedSearch = useDebouncedValue(search);
 
   const filters = useMemo(
     () => ({
       search: debouncedSearch,
-      statuses: status === 'all' ? undefined : [status],
+      statuses: status === "all" ? undefined : [status],
       includeArchived,
       limit: 50,
     }),
@@ -36,9 +36,7 @@ export default function ContractsScreen() {
     <Screen>
       <FlatList
         data={contracts}
-        keyExtractor={(item, index) =>
-          item.contract_id ?? `contract-${index}`
-        }
+        keyExtractor={(item, index) => item.contract_id ?? `contract-${index}`}
         contentContainerClassName="px-5 pb-8 pt-6"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -55,9 +53,6 @@ export default function ContractsScreen() {
         ListHeaderComponent={
           <View className="mb-5">
             <AppText className="mt-2 text-4xl font-semibold">Contratos</AppText>
-            <AppText className="mt-2 text-body text-ink-muted">
-              Busca, revisa y opera los contratos de tus eventos.
-            </AppText>
 
             <View className="mt-6">
               <ContractFilters
@@ -73,8 +68,8 @@ export default function ContractsScreen() {
             {!query.isPending && !query.isError ? (
               <AppText className="mt-5 text-label text-ink-muted">
                 {contracts.length === 0
-                  ? 'Sin resultados'
-                  : `${contracts.length} contrato${contracts.length === 1 ? '' : 's'}`}
+                  ? "Sin resultados"
+                  : `${contracts.length} contrato${contracts.length === 1 ? "" : "s"}`}
               </AppText>
             ) : null}
           </View>
@@ -97,7 +92,7 @@ export default function ContractsScreen() {
               title="Aún no hay contratos"
               description="Crea el primer borrador para empezar a registrar eventos y pagos."
               actionLabel="Crear contrato"
-              onAction={() => router.push('/(tabs)/create')}
+              onAction={() => router.push("/(tabs)/create")}
             />
           )
         }
@@ -107,7 +102,7 @@ export default function ContractsScreen() {
             onPress={() => {
               if (item.contract_id) {
                 router.push({
-                  pathname: '/contracts/[id]',
+                  pathname: "/contracts/[id]",
                   params: { id: item.contract_id },
                 });
               }

@@ -62,6 +62,8 @@ Los importes se guardan como enteros en céntimos para evitar errores de punto f
 ### Plantillas y documentos
 
 - `contract_templates` guarda versiones inmutables (`version`, `conditions` en JSONB, `brand_snapshot`, `is_active`). Ajustes crea una versión nueva; nunca actualiza una existente. Solo una versión está activa.
+- La creación de versiones usa la RPC `create_contract_template_version`, que valida las condiciones, serializa al propietario con un advisory lock y desactiva la versión anterior en la misma transacción.
+- `service_catalog` se administra desde Ajustes con `insert`/`update` bajo RLS. Un paquete se desactiva (`is_active = false`) en lugar de eliminarse; el formulario de contratos solo lista los activos.
 - `contracts` referencia `template_id` y guarda `template_snapshot` al confirmar.
 - `contract_documents` registra `contract_id`, `storage_path`, `sha256`, `template_version` y `generated_at`; su escritura está reservada a la Edge Function con `service_role`.
 - El PDF lo genera la Edge Function `generate-contract-pdf` desde el snapshot y se entrega con signed URL de 15 minutos; la app ofrece apertura/descarga y compartir por la hoja nativa, que incluye WhatsApp.

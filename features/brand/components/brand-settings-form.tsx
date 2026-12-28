@@ -1,44 +1,41 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
-import { ActivityIndicator, View } from 'react-native';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useState } from "react";
+import { Controller, useForm, type Control } from "react-hook-form";
+import { ActivityIndicator, View } from "react-native";
 
-import { AppText } from '@/components/ui/app-text';
-import { ErrorBanner } from '@/components/ui/error-banner';
-import { PrimaryButton } from '@/components/ui/primary-button';
-import { SectionCard } from '@/components/ui/section-card';
-import { StateView } from '@/components/ui/state-view';
-import { TextField } from '@/components/ui/text-field';
-import { colors } from '@/constants/theme';
-import { formatPhoneInput } from '@/lib/format';
+import { AppText } from "@/components/ui/app-text";
+import { ErrorBanner } from "@/components/ui/error-banner";
+import { ModalSheet } from "@/components/ui/modal-sheet";
+import { PrimaryButton } from "@/components/ui/primary-button";
+import { SectionCard } from "@/components/ui/section-card";
+import { StateView } from "@/components/ui/state-view";
+import { TextField } from "@/components/ui/text-field";
+import { colors } from "@/constants/theme";
+import { formatPhoneInput } from "@/lib/format";
 
-import { toBrandSettingsError } from '../brand-errors';
+import { toBrandSettingsError } from "../brand-errors";
 import {
   brandFormValuesToPayload,
   brandSettingsFormSchema,
   type BrandSettingsFormValues,
-} from '../brand-schemas';
-import {
-  socialLinksFromJson,
-  type BrandSettings,
-} from '../brand-types';
-import {
-  useBrandSettings,
-  useSaveBrandSettings,
-} from '../use-brand-settings';
+} from "../brand-schemas";
+import { socialLinksFromJson, type BrandSettings } from "../brand-types";
+import { useBrandSettings, useSaveBrandSettings } from "../use-brand-settings";
 
-const DEFAULT_BUSINESS_NAME = 'Anggely Kids Shows y Eventos';
+const DEFAULT_BUSINESS_NAME = "Anggely Kids Shows y Eventos";
 
 const DEFAULT_VALUES: BrandSettingsFormValues = {
   businessName: DEFAULT_BUSINESS_NAME,
-  phone: '',
-  whatsapp: '',
-  instagram: '',
-  facebook: '',
-  tiktok: '',
+  phone: "",
+  whatsapp: "",
+  instagram: "",
+  facebook: "",
+  tiktok: "",
 };
 
-function brandToFormValues(brand: BrandSettings | null): BrandSettingsFormValues {
+function brandToFormValues(
+  brand: BrandSettings | null,
+): BrandSettingsFormValues {
   if (!brand) {
     return DEFAULT_VALUES;
   }
@@ -49,15 +46,197 @@ function brandToFormValues(brand: BrandSettings | null): BrandSettingsFormValues
     businessName: brand.business_name,
     phone: formatPhoneInput(brand.phone),
     whatsapp: formatPhoneInput(brand.whatsapp),
-    instagram: socialLinks.instagram ?? '',
-    facebook: socialLinks.facebook ?? '',
-    tiktok: socialLinks.tiktok ?? '',
+    instagram: socialLinks.instagram ?? "",
+    facebook: socialLinks.facebook ?? "",
+    tiktok: socialLinks.tiktok ?? "",
   };
+}
+
+type BrandFieldsProps = {
+  control: Control<BrandSettingsFormValues>;
+  editable: boolean;
+};
+
+function BrandFields({ control, editable }: BrandFieldsProps) {
+  return (
+    <View className="gap-4">
+      <Controller
+        control={control}
+        name="businessName"
+        render={({ field, fieldState }) => (
+          <TextField
+            label="Nombre comercial"
+            required
+            editable={editable}
+            placeholder={DEFAULT_BUSINESS_NAME}
+            value={field.value}
+            onChangeText={field.onChange}
+            onBlur={field.onBlur}
+            error={editable ? fieldState.error?.message : undefined}
+          />
+        )}
+      />
+
+      <Controller
+        control={control}
+        name="phone"
+        render={({ field, fieldState }) => (
+          <TextField
+            label="Teléfono de contacto"
+            required
+            editable={editable}
+            placeholder="999 999 999"
+            keyboardType="phone-pad"
+            value={field.value}
+            onChangeText={(value) => field.onChange(formatPhoneInput(value))}
+            onBlur={field.onBlur}
+            error={editable ? fieldState.error?.message : undefined}
+          />
+        )}
+      />
+
+      <Controller
+        control={control}
+        name="whatsapp"
+        render={({ field, fieldState }) => (
+          <TextField
+            label="WhatsApp"
+            required
+            editable={editable}
+            placeholder="999 999 999"
+            keyboardType="phone-pad"
+            value={field.value}
+            onChangeText={(value) => field.onChange(formatPhoneInput(value))}
+            onBlur={field.onBlur}
+            error={editable ? fieldState.error?.message : undefined}
+          />
+        )}
+      />
+
+      <Controller
+        control={control}
+        name="instagram"
+        render={({ field, fieldState }) => (
+          <TextField
+            label="Instagram"
+            editable={editable}
+            placeholder="@anggelykids"
+            autoCapitalize="none"
+            autoCorrect={false}
+            value={field.value ?? ""}
+            onChangeText={field.onChange}
+            onBlur={field.onBlur}
+            error={editable ? fieldState.error?.message : undefined}
+          />
+        )}
+      />
+
+      <Controller
+        control={control}
+        name="facebook"
+        render={({ field, fieldState }) => (
+          <TextField
+            label="Facebook"
+            editable={editable}
+            placeholder="@anggelykids"
+            autoCapitalize="none"
+            autoCorrect={false}
+            value={field.value ?? ""}
+            onChangeText={field.onChange}
+            onBlur={field.onBlur}
+            error={editable ? fieldState.error?.message : undefined}
+          />
+        )}
+      />
+
+      <Controller
+        control={control}
+        name="tiktok"
+        render={({ field, fieldState }) => (
+          <TextField
+            label="TikTok"
+            editable={editable}
+            placeholder="@anggelykids"
+            autoCapitalize="none"
+            autoCorrect={false}
+            value={field.value ?? ""}
+            onChangeText={field.onChange}
+            onBlur={field.onBlur}
+            error={editable ? fieldState.error?.message : undefined}
+          />
+        )}
+      />
+    </View>
+  );
+}
+
+type BrandSettingsEditModalProps = {
+  visible: boolean;
+  initialValues: BrandSettingsFormValues;
+  onClose: () => void;
+  onSaved: () => void;
+};
+
+function BrandSettingsEditModal({
+  visible,
+  initialValues,
+  onClose,
+  onSaved,
+}: BrandSettingsEditModalProps) {
+  const saveMutation = useSaveBrandSettings();
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const {
+    control,
+    handleSubmit,
+    formState: { isSubmitting },
+  } = useForm<BrandSettingsFormValues>({
+    resolver: zodResolver(brandSettingsFormSchema),
+    mode: "onTouched",
+    defaultValues: initialValues,
+  });
+
+  const busy = isSubmitting || saveMutation.isPending;
+
+  const onSubmit = handleSubmit(async (values) => {
+    setSubmitError(null);
+
+    try {
+      await saveMutation.mutateAsync(brandFormValuesToPayload(values));
+      onSaved();
+    } catch (error) {
+      setSubmitError(toBrandSettingsError(error).message);
+    }
+  });
+
+  return (
+    <ModalSheet
+      visible={visible}
+      title="Editar datos de marca"
+      description="Actualiza el nombre comercial, teléfonos y redes sociales de la marca."
+      onClose={onClose}
+    >
+      <View className="gap-4">
+        <BrandFields control={control} editable />
+
+        {submitError ? <ErrorBanner message={submitError} /> : null}
+
+        <PrimaryButton
+          label="Guardar cambios"
+          loading={busy}
+          onPress={() => {
+            void onSubmit();
+          }}
+        />
+      </View>
+    </ModalSheet>
+  );
 }
 
 export function BrandSettingsForm() {
   const brandQuery = useBrandSettings();
   const saveMutation = useSaveBrandSettings();
+  const [editVisible, setEditVisible] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
@@ -68,7 +247,7 @@ export function BrandSettingsForm() {
     formState: { isDirty },
   } = useForm<BrandSettingsFormValues>({
     resolver: zodResolver(brandSettingsFormSchema),
-    mode: 'onTouched',
+    mode: "onTouched",
     defaultValues: DEFAULT_VALUES,
   });
 
@@ -120,140 +299,52 @@ export function BrandSettingsForm() {
   }
 
   return (
-    <SectionCard
-      title="Datos de marca"
-      description="Se copian al confirmar un contrato y aparecen en el PDF.">
+    <SectionCard title="Datos de marca">
       <View className="gap-4">
-        <Controller
-          control={control}
-          name="businessName"
-          render={({ field, fieldState }) => (
-            <TextField
-              label="Nombre comercial"
-              required
-              placeholder={DEFAULT_BUSINESS_NAME}
-              value={field.value}
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-              error={fieldState.error?.message}
-            />
-          )}
-        />
-
-        <Controller
-          control={control}
-          name="phone"
-          render={({ field, fieldState }) => (
-            <TextField
-              label="Teléfono de contacto"
-              required
-              placeholder="999 999 999"
-              keyboardType="phone-pad"
-              value={field.value}
-              onChangeText={(value) => field.onChange(formatPhoneInput(value))}
-              onBlur={field.onBlur}
-              error={fieldState.error?.message}
-              hint="9 dígitos. Se agrega +51 automáticamente."
-            />
-          )}
-        />
-
-        <Controller
-          control={control}
-          name="whatsapp"
-          render={({ field, fieldState }) => (
-            <TextField
-              label="WhatsApp"
-              required
-              placeholder="999 999 999"
-              keyboardType="phone-pad"
-              value={field.value}
-              onChangeText={(value) => field.onChange(formatPhoneInput(value))}
-              onBlur={field.onBlur}
-              error={fieldState.error?.message}
-              hint="9 dígitos. Se agrega +51 automáticamente."
-            />
-          )}
-        />
-
-        <View className="pt-2">
-          <AppText className="text-label font-semibold text-ink">
-            Redes sociales (opcional)
-          </AppText>
-          <AppText className="mt-1 text-label text-ink-muted">
-            Puedes ingresar el enlace completo o el usuario.
-          </AppText>
-        </View>
-
-        <Controller
-          control={control}
-          name="instagram"
-          render={({ field, fieldState }) => (
-            <TextField
-              label="Instagram"
-              placeholder="@anggelykids"
-              autoCapitalize="none"
-              autoCorrect={false}
-              value={field.value ?? ''}
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-              error={fieldState.error?.message}
-            />
-          )}
-        />
-
-        <Controller
-          control={control}
-          name="facebook"
-          render={({ field, fieldState }) => (
-            <TextField
-              label="Facebook"
-              placeholder="@anggelykids"
-              autoCapitalize="none"
-              autoCorrect={false}
-              value={field.value ?? ''}
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-              error={fieldState.error?.message}
-            />
-          )}
-        />
-
-        <Controller
-          control={control}
-          name="tiktok"
-          render={({ field, fieldState }) => (
-            <TextField
-              label="TikTok"
-              placeholder="@anggelykids"
-              autoCapitalize="none"
-              autoCorrect={false}
-              value={field.value ?? ''}
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-              error={fieldState.error?.message}
-            />
-          )}
-        />
+        <BrandFields control={control} editable={false} />
 
         {submitError ? <ErrorBanner message={submitError} /> : null}
 
         {saved && !isDirty ? (
           <AppText
             accessibilityLiveRegion="polite"
-            className="text-label font-semibold text-success">
+            className="font-semibold text-label text-success"
+          >
             Datos de marca guardados.
           </AppText>
         ) : null}
 
         <PrimaryButton
+          label="Editar"
+          variant="secondary"
+          onPress={() => {
+            setSaved(false);
+            setSubmitError(null);
+            setEditVisible(true);
+          }}
+        />
+
+        <PrimaryButton
           label="Guardar datos de marca"
+          disabled={!isDirty}
           loading={saveMutation.isPending}
           onPress={() => {
             void onSubmit();
           }}
         />
       </View>
+
+      {editVisible ? (
+        <BrandSettingsEditModal
+          visible
+          initialValues={brandToFormValues(brandQuery.data ?? null)}
+          onClose={() => setEditVisible(false)}
+          onSaved={() => {
+            setEditVisible(false);
+            setSaved(true);
+          }}
+        />
+      ) : null}
     </SectionCard>
   );
 }

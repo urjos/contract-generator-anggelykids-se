@@ -240,7 +240,8 @@ values (
 insert into storage.objects (bucket_id, name)
 values
   ('brand-assets', 'logo.png'),
-  ('brand-assets', 'signature.png');
+  ('brand-assets', 'signature.png')
+on conflict do nothing;
 
 set local role authenticated;
 select set_config(

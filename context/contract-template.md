@@ -49,6 +49,8 @@ Las siguientes condiciones del formato físico se conservan sin cambios para la 
 
 La página pública también indica que los paquetes no incluyen movilidad y que el traslado se cotiza según el distrito. Las condiciones se guardarán en `contract.template_snapshot` como contenido versionado y aparecerán en el PDF confirmado. No deben quedar hardcodeadas en la interfaz.
 
+Desde Ajustes, la responsable puede editar las condiciones de la plantilla. Guardar un cambio crea una versión nueva, desactiva la anterior y mantiene intactos los snapshots de los contratos ya confirmados. Las versiones emitidas no se editan ni se eliminan.
+
 El documento conserva dos espacios: `Firma Cliente` y `Firma Representante`.
 
 - La firma del cliente se registra en el MVP como confirmación manual con fecha y nombre de quien confirma; no se captura evidencia gráfica. Las columnas de evidencia (`signature_storage_path`) existen desde la primera migración como nullable, de modo que añadir firma dibujada o una PNG no requiera reescribir el esquema.
@@ -104,6 +106,8 @@ Fuente: [paquetes de Anggely Kids](https://anggelykids-landingpage.vercel.app/pa
 - El logo y la firma viven en el bucket privado `brand-assets`; los placeholders de `assets/brand/` se usan para cargar los archivos de desarrollo.
 - La generación es idempotente por contrato y versión de plantilla; la signed URL dura 15 minutos.
 - El snapshot congela `paid_amount_cents` y `balance_cents` al confirmar el contrato.
+- Editar condiciones desde Ajustes crea una versión nueva de la plantilla; no modifica versiones emitidas.
+- El catálogo se administra desde Ajustes y los paquetes se desactivan en lugar de eliminarse.
 
 ## External Dependencies
 

@@ -20,10 +20,6 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
       >
         <AppText className="mt-2 text-4xl font-semibold">Inicio</AppText>
-        <AppText className="mt-2 text-body text-ink-muted">
-          Contratos de shows infantiles y eventos, con historial y documentos en
-          un solo lugar.
-        </AppText>
 
         <View className="flex-row flex-wrap gap-3 mt-8">
           {SUMMARY.map(({ key, label, Icon }) => (
@@ -46,21 +42,6 @@ export default function HomeScreen() {
             Cuando crees el primer contrato, aquí verás el resumen de la
             operación.
           </AppText>
-        </View>
-
-        <View className="mt-8">
-          <AppText className="text-lg font-semibold">Próximos pasos</AppText>
-          <View className="gap-3 mt-3">
-            <AppText className="px-4 py-3 rounded-xl border border-border bg-surface text-body">
-              1. Crear el primer contrato
-            </AppText>
-            <AppText className="px-4 py-3 rounded-xl border border-border bg-surface text-body">
-              2. Registrar los clientes del evento
-            </AppText>
-            <AppText className="px-4 py-3 rounded-xl border border-border bg-surface text-body">
-              3. Configurar paquetes y datos de marca
-            </AppText>
-          </View>
         </View>
       </ScrollView>
     </Screen>

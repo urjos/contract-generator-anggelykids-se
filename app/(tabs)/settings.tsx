@@ -10,6 +10,8 @@ import { toAuthOperationError } from "@/features/auth/auth-errors";
 import { AuthErrorBanner } from "@/features/auth/components/auth-error-banner";
 import { useAuth } from "@/features/auth/use-auth";
 import { BrandSettingsForm } from "@/features/brand/components/brand-settings-form";
+import { CatalogSettings } from "@/features/catalog/components/catalog-settings";
+import { TemplateSettings } from "@/features/templates/components/template-settings";
 
 export default function SettingsScreen() {
   const { session, signOut } = useAuth();
@@ -51,13 +53,17 @@ export default function SettingsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <AppText className="mt-2 text-4xl font-semibold">Ajustes</AppText>
-        <AppText className="mt-2 text-body text-ink-muted">
-          Administra los datos de marca y tu cuenta. Más adelante podrás
-          gestionar aquí los paquetes y las plantillas.
-        </AppText>
 
         <View className="mt-8">
           <BrandSettingsForm />
+        </View>
+
+        <View className="mt-6">
+          <TemplateSettings />
+        </View>
+
+        <View className="mt-6">
+          <CatalogSettings />
         </View>
 
         <View className="p-5 mt-6 rounded-2xl border border-border bg-surface">
@@ -89,13 +95,6 @@ export default function SettingsScreen() {
             accessibilityLabel="Cerrar sesión"
             onPress={requestSignOut}
           />
-        </View>
-
-        <View className="p-5 mt-6 rounded-2xl bg-surface-muted">
-          <AppText className="text-lg font-semibold">Próximamente</AppText>
-          <AppText className="mt-2 text-body text-ink-muted">
-            Catálogo de paquetes y versiones de plantilla.
-          </AppText>
         </View>
 
         <AppText className="px-1 mt-6 text-label text-ink-muted">

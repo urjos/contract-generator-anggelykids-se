@@ -1,45 +1,40 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useMemo, useState } from 'react';
-import {
-  Controller,
-  useForm,
-  useWatch,
-  type Control,
-} from 'react-hook-form';
-import { Pressable, ScrollView, View } from 'react-native';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useMemo, useState } from "react";
+import { Controller, useForm, useWatch, type Control } from "react-hook-form";
+import { Pressable, ScrollView, View } from "react-native";
 
-import { AppText } from '@/components/ui/app-text';
-import { ErrorBanner } from '@/components/ui/error-banner';
-import { OptionChips } from '@/components/ui/option-chips';
-import { PrimaryButton } from '@/components/ui/primary-button';
-import { ScreenHeader } from '@/components/ui/screen-header';
-import { SectionCard } from '@/components/ui/section-card';
-import { StateView } from '@/components/ui/state-view';
-import { TextField } from '@/components/ui/text-field';
+import { AppText } from "@/components/ui/app-text";
+import { ErrorBanner } from "@/components/ui/error-banner";
+import { OptionChips } from "@/components/ui/option-chips";
+import { PrimaryButton } from "@/components/ui/primary-button";
+import { ScreenHeader } from "@/components/ui/screen-header";
+import { SectionCard } from "@/components/ui/section-card";
+import { StateView } from "@/components/ui/state-view";
+import { TextField } from "@/components/ui/text-field";
 import {
   centsToInput,
   formatCurrencyFromCents,
   formatLimaInput,
   formatPhone,
   formatPhoneInput,
-} from '@/lib/format';
+} from "@/lib/format";
 
-import { DateTimeSelect } from './date-time-select';
-import { toContractOperationError } from '../contract-errors';
-import { EVENT_TYPE_OPTIONS } from '../contract-labels';
+import { DateTimeSelect } from "./date-time-select";
+import { toContractOperationError } from "../contract-errors";
+import { EVENT_TYPE_OPTIONS } from "../contract-labels";
 import {
   draftFormSchema,
   draftFormValuesToPayload,
   type DraftFormValues,
-} from '../contract-schemas';
-import type { DraftDetails } from '../contract-types';
+} from "../contract-schemas";
+import type { DraftDetails } from "../contract-types";
 import {
   useClients,
   useCreateDraft,
   useDraftDetails,
   useServiceCatalog,
   useUpdateDraft,
-} from '../use-contract-queries';
+} from "../use-contract-queries";
 
 type DraftFormProps = {
   contractId?: string;
@@ -49,21 +44,21 @@ type DraftFormProps = {
 
 const DEFAULT_VALUES: DraftFormValues = {
   clientId: undefined,
-  clientName: '',
-  clientPhone: '',
-  eventType: 'children_show',
-  startsAtInput: '',
-  venueName: '',
-  venueAddress: '',
-  district: '',
-  city: '',
-  guestCountInput: '',
-  eventNotes: '',
-  description: '',
-  totalAmountInput: '',
-  mobilityAmountInput: '0.00',
-  clientVisibleNotes: '',
-  internalNotes: '',
+  clientName: "",
+  clientPhone: "",
+  eventType: "children_show",
+  startsAtInput: "",
+  venueName: "",
+  venueAddress: "",
+  district: "",
+  city: "",
+  guestCountInput: "",
+  eventNotes: "",
+  description: "",
+  totalAmountInput: "",
+  mobilityAmountInput: "0.00",
+  clientVisibleNotes: "",
+  internalNotes: "",
   templateId: undefined,
 };
 
@@ -76,35 +71,35 @@ function detailsToFormValues(details: DraftDetails): DraftFormValues {
     clientPhone: formatPhoneInput(client.phone_e164),
     eventType: event.event_type,
     startsAtInput: formatLimaInput(event.starts_at),
-    venueName: event.venue_name ?? '',
+    venueName: event.venue_name ?? "",
     venueAddress: event.venue_address,
-    district: event.district ?? '',
-    city: event.city ?? '',
-    guestCountInput: event.guest_count?.toString() ?? '',
-    eventNotes: event.notes ?? '',
+    district: event.district ?? "",
+    city: event.city ?? "",
+    guestCountInput: event.guest_count?.toString() ?? "",
+    eventNotes: event.notes ?? "",
     description: contract.description,
     totalAmountInput: centsToInput(contract.total_amount_cents),
     mobilityAmountInput: centsToInput(contract.mobility_amount_cents),
-    clientVisibleNotes: contract.client_visible_notes ?? '',
-    internalNotes: contract.internal_notes ?? '',
+    clientVisibleNotes: contract.client_visible_notes ?? "",
+    internalNotes: contract.internal_notes ?? "",
     templateId: contract.template_id ?? undefined,
   };
 }
 
 type TextFieldName =
-  | 'clientName'
-  | 'clientPhone'
-  | 'venueName'
-  | 'venueAddress'
-  | 'district'
-  | 'city'
-  | 'guestCountInput'
-  | 'eventNotes'
-  | 'description'
-  | 'totalAmountInput'
-  | 'mobilityAmountInput'
-  | 'clientVisibleNotes'
-  | 'internalNotes';
+  | "clientName"
+  | "clientPhone"
+  | "venueName"
+  | "venueAddress"
+  | "district"
+  | "city"
+  | "guestCountInput"
+  | "eventNotes"
+  | "description"
+  | "totalAmountInput"
+  | "mobilityAmountInput"
+  | "clientVisibleNotes"
+  | "internalNotes";
 
 type ControlledTextFieldProps = {
   control: Control<DraftFormValues>;
@@ -114,8 +109,8 @@ type ControlledTextFieldProps = {
   hint?: string;
   placeholder?: string;
   multiline?: boolean;
-  keyboardType?: 'default' | 'decimal-pad' | 'phone-pad' | 'number-pad';
-  autoCapitalize?: 'none' | 'sentences' | 'words';
+  keyboardType?: "default" | "decimal-pad" | "phone-pad" | "number-pad";
+  autoCapitalize?: "none" | "sentences" | "words";
   transform?: (value: string) => string;
   onValueChange?: (value: string) => void;
 };
@@ -146,7 +141,7 @@ function ControlledTextField({
           multiline={multiline}
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
-          value={field.value ?? ''}
+          value={field.value ?? ""}
           onChangeText={(value) => {
             const nextValue = transform ? transform(value) : value;
             field.onChange(nextValue);
@@ -177,13 +172,13 @@ export function DraftForm({ contractId, onSaved, onBack }: DraftFormProps) {
     formState: { isSubmitting },
   } = useForm<DraftFormValues>({
     resolver: zodResolver(draftFormSchema),
-    mode: 'onTouched',
+    mode: "onTouched",
     defaultValues: DEFAULT_VALUES,
   });
 
-  const clientId = useWatch({ control, name: 'clientId' });
-  const clientName = useWatch({ control, name: 'clientName' });
-  const clientPhone = useWatch({ control, name: 'clientPhone' });
+  const clientId = useWatch({ control, name: "clientId" });
+  const clientName = useWatch({ control, name: "clientName" });
+  const clientPhone = useWatch({ control, name: "clientPhone" });
 
   useEffect(() => {
     if (draftQuery.data) {
@@ -193,7 +188,7 @@ export function DraftForm({ contractId, onSaved, onBack }: DraftFormProps) {
 
   const clientSuggestions = useMemo(() => {
     const nameTerm = clientName.trim().toLowerCase();
-    const phoneTerm = clientPhone.replace(/[^\d+]/g, '');
+    const phoneTerm = clientPhone.replace(/[^\d+]/g, "");
 
     if (
       isEditing ||
@@ -212,13 +207,7 @@ export function DraftForm({ contractId, onSaved, onBack }: DraftFormProps) {
           (phoneTerm.length >= 3 && client.phone_e164.includes(phoneTerm)),
       )
       .slice(0, 4);
-  }, [
-    isEditing,
-    clientId,
-    clientName,
-    clientPhone,
-    clientsQuery.data,
-  ]);
+  }, [isEditing, clientId, clientName, clientPhone, clientsQuery.data]);
 
   const selectedClient = useMemo(
     () => (clientsQuery.data ?? []).find((client) => client.id === clientId),
@@ -226,7 +215,8 @@ export function DraftForm({ contractId, onSaved, onBack }: DraftFormProps) {
   );
 
   const catalog = catalogQuery.data ?? [];
-  const busy = isSubmitting || createMutation.isPending || updateMutation.isPending;
+  const busy =
+    isSubmitting || createMutation.isPending || updateMutation.isPending;
 
   const onSubmit = handleSubmit(
     async (values) => {
@@ -258,7 +248,7 @@ export function DraftForm({ contractId, onSaved, onBack }: DraftFormProps) {
       setSubmitError(
         firstError
           ? `Revisa los campos marcados: ${firstError}`
-          : 'Revisa los campos marcados antes de guardar.',
+          : "Revisa los campos marcados antes de guardar.",
       );
     },
   );
@@ -284,7 +274,7 @@ export function DraftForm({ contractId, onSaved, onBack }: DraftFormProps) {
   if (
     isEditing &&
     draftQuery.data &&
-    draftQuery.data.contract.status !== 'draft'
+    draftQuery.data.contract.status !== "draft"
   ) {
     return (
       <StateView
@@ -301,21 +291,18 @@ export function DraftForm({ contractId, onSaved, onBack }: DraftFormProps) {
     <ScrollView
       contentContainerClassName="px-5 pb-10 pt-6"
       keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}>
+      showsVerticalScrollIndicator={false}
+    >
       {onBack ? (
         <ScreenHeader
-          title={isEditing ? 'Editar borrador' : 'Nuevo contrato'}
+          title={isEditing ? "Editar borrador" : "Nuevo contrato"}
           onBack={onBack}
         />
       ) : (
         <AppText className="mt-2 text-4xl font-semibold">
-          {isEditing ? 'Editar borrador' : 'Nuevo contrato'}
+          {isEditing ? "Editar borrador" : "Nuevo contrato"}
         </AppText>
       )}
-      <AppText className="mt-2 text-body text-ink-muted">
-        Completa los datos del cliente, el evento y el acuerdo. Guardar no
-        confirma el contrato ni consume número.
-      </AppText>
 
       <SectionCard className="mt-5" title="Cliente">
         <View className="gap-4">
@@ -326,18 +313,19 @@ export function DraftForm({ contractId, onSaved, onBack }: DraftFormProps) {
               label="Nombre del cliente"
               required
               placeholder="Nombre y apellido"
-              onValueChange={() => setValue('clientId', undefined)}
+              onValueChange={() => setValue("clientId", undefined)}
             />
             {selectedClient && !isEditing ? (
-              <View className="flex-row items-center justify-between gap-3 p-3 mt-2 rounded-xl bg-surface-muted">
+              <View className="flex-row gap-3 justify-between items-center p-3 mt-2 rounded-xl bg-surface-muted">
                 <AppText className="flex-1 text-label text-ink-muted">
                   Cliente existente: {selectedClient.full_name}
                 </AppText>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Quitar cliente seleccionado"
-                  onPress={() => setValue('clientId', undefined)}>
-                  <AppText className="text-label font-semibold text-brand-strong">
+                  onPress={() => setValue("clientId", undefined)}
+                >
+                  <AppText className="font-semibold text-label text-brand-strong">
                     Quitar
                   </AppText>
                 </Pressable>
@@ -351,15 +339,20 @@ export function DraftForm({ contractId, onSaved, onBack }: DraftFormProps) {
                     accessibilityRole="button"
                     accessibilityLabel={`Usar cliente ${client.full_name}`}
                     onPress={() => {
-                      setValue('clientId', client.id);
-                      setValue('clientName', client.full_name, {
+                      setValue("clientId", client.id);
+                      setValue("clientName", client.full_name, {
                         shouldValidate: true,
                       });
-                      setValue('clientPhone', formatPhoneInput(client.phone_e164), {
-                        shouldValidate: true,
-                      });
+                      setValue(
+                        "clientPhone",
+                        formatPhoneInput(client.phone_e164),
+                        {
+                          shouldValidate: true,
+                        },
+                      );
                     }}
-                    className="px-3 py-3 border-b border-border last:border-b-0">
+                    className="px-3 py-3 border-b border-border last:border-b-0"
+                  >
                     <AppText className="font-semibold text-body text-ink">
                       {client.full_name}
                     </AppText>
@@ -381,7 +374,7 @@ export function DraftForm({ contractId, onSaved, onBack }: DraftFormProps) {
             keyboardType="phone-pad"
             transform={formatPhoneInput}
             hint="9 dígitos. Se agrega +51 automáticamente."
-            onValueChange={() => setValue('clientId', undefined)}
+            onValueChange={() => setValue("clientId", undefined)}
           />
         </View>
       </SectionCard>
@@ -389,7 +382,7 @@ export function DraftForm({ contractId, onSaved, onBack }: DraftFormProps) {
       <SectionCard className="mt-4" title="Evento">
         <View className="gap-4">
           <View>
-            <AppText className="mb-2 text-label font-semibold text-ink">
+            <AppText className="mb-2 font-semibold text-label text-ink">
               Tipo de evento
             </AppText>
             <Controller
@@ -482,7 +475,7 @@ export function DraftForm({ contractId, onSaved, onBack }: DraftFormProps) {
         <View className="gap-4">
           {catalog.length > 0 ? (
             <View>
-              <AppText className="mb-2 text-label font-semibold text-ink">
+              <AppText className="mb-2 font-semibold text-label text-ink">
                 Paquetes del catálogo
               </AppText>
               <View className="flex-row flex-wrap gap-2">
@@ -492,14 +485,19 @@ export function DraftForm({ contractId, onSaved, onBack }: DraftFormProps) {
                     accessibilityRole="button"
                     accessibilityLabel={`Usar paquete ${item.name}`}
                     onPress={() => {
-                      setValue('description', item.description || item.name, {
+                      setValue("description", item.description || item.name, {
                         shouldValidate: true,
                       });
-                      setValue('totalAmountInput', centsToInput(item.price_cents), {
-                        shouldValidate: true,
-                      });
+                      setValue(
+                        "totalAmountInput",
+                        centsToInput(item.price_cents),
+                        {
+                          shouldValidate: true,
+                        },
+                      );
                     }}
-                    className="px-3 py-3 border rounded-xl border-border bg-surface">
+                    className="px-3 py-3 rounded-xl border border-border bg-surface"
+                  >
                     <AppText className="font-semibold text-label text-ink">
                       {item.name}
                     </AppText>
@@ -510,8 +508,8 @@ export function DraftForm({ contractId, onSaved, onBack }: DraftFormProps) {
                 ))}
               </View>
               <AppText className="mt-2 text-label text-ink-muted">
-                Elegir un paquete solo precarga la descripción y el monto; puedes
-                ajustarlos.
+                Elegir un paquete solo precarga la descripción y el monto;
+                puedes ajustarlos.
               </AppText>
             </View>
           ) : null}
@@ -572,7 +570,7 @@ export function DraftForm({ contractId, onSaved, onBack }: DraftFormProps) {
           </View>
         ) : null}
         <PrimaryButton
-          label={isEditing ? 'Guardar cambios' : 'Guardar borrador'}
+          label={isEditing ? "Guardar cambios" : "Guardar borrador"}
           loading={busy}
           onPress={() => {
             void onSubmit();
@@ -580,8 +578,8 @@ export function DraftForm({ contractId, onSaved, onBack }: DraftFormProps) {
         />
         <AppText className="mt-3 text-center text-label text-ink-muted">
           {isEditing
-            ? 'Los cambios se guardan como borrador y no alteran contratos firmados.'
-            : 'El contrato se guardará como borrador y no consumirá número.'}
+            ? "Los cambios se guardan como borrador y no alteran contratos firmados."
+            : "El contrato se guardará como borrador y no consumirá número."}
         </AppText>
       </View>
     </ScrollView>

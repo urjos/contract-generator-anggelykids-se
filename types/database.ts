@@ -23,10 +23,11 @@ export type Database = {
           owner_id: string
           phone: string
           signature_storage_path: string | null
-          social_links: Json
+          social_links: NonNullable<Json>
           updated_at: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           business_name?: string
           created_at?: string
@@ -35,7 +36,7 @@ export type Database = {
           owner_id: string
           phone: string
           signature_storage_path?: string | null
-          social_links?: Json
+          social_links?: NonNullable<Json>
           updated_at?: string
           whatsapp: string
         }
@@ -47,7 +48,7 @@ export type Database = {
           owner_id?: string
           phone?: string
           signature_storage_path?: string | null
-          social_links?: Json
+          social_links?: NonNullable<Json>
           updated_at?: string
           whatsapp?: string
         }
@@ -62,6 +63,7 @@ export type Database = {
           phone_e164: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name: string
@@ -83,15 +85,16 @@ export type Database = {
       contract_audit_log: {
         Row: {
           action: string
-          changes: Json
+          changes: NonNullable<Json>
           contract_id: string
           created_at: string
           id: number
           owner_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
-          changes?: Json
+          changes?: NonNullable<Json>
           contract_id: string
           created_at?: string
           id?: never
@@ -99,7 +102,7 @@ export type Database = {
         }
         Update: {
           action?: string
-          changes?: Json
+          changes?: NonNullable<Json>
           contract_id?: string
           created_at?: string
           id?: never
@@ -137,6 +140,7 @@ export type Database = {
           series: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           next_value?: number
@@ -165,6 +169,7 @@ export type Database = {
           template_version: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           contract_id: string
           created_at?: string
@@ -224,6 +229,7 @@ export type Database = {
           paid_at: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           contract_id: string
@@ -274,8 +280,8 @@ export type Database = {
       }
       contract_templates: {
         Row: {
-          brand_snapshot: Json
-          conditions: Json
+          brand_snapshot: NonNullable<Json>
+          conditions: NonNullable<Json>
           created_at: string
           id: string
           is_active: boolean
@@ -283,9 +289,10 @@ export type Database = {
           updated_at: string
           version: number
         }
+        ComputedFields: never
         Insert: {
-          brand_snapshot?: Json
-          conditions?: Json
+          brand_snapshot?: NonNullable<Json>
+          conditions?: NonNullable<Json>
           created_at?: string
           id?: string
           is_active?: boolean
@@ -294,8 +301,8 @@ export type Database = {
           version: number
         }
         Update: {
-          brand_snapshot?: Json
-          conditions?: Json
+          brand_snapshot?: NonNullable<Json>
+          conditions?: NonNullable<Json>
           created_at?: string
           id?: string
           is_active?: boolean
@@ -331,6 +338,7 @@ export type Database = {
           updated_at: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           cancellation_reason?: string | null
           cancelled_at?: string | null
@@ -442,6 +450,7 @@ export type Database = {
           venue_address: string
           venue_name: string | null
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           client_id: string
@@ -496,6 +505,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category: Database["public"]["Enums"]["service_category"]
           created_at?: string
@@ -534,6 +544,7 @@ export type Database = {
           paid_amount_cents: number | null
           total_amount_cents: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       contract_overview: {
@@ -569,6 +580,7 @@ export type Database = {
           venue_name: string | null
           version: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "contracts_supersedes_owner_fkey"
@@ -648,9 +660,18 @@ export type Database = {
       }
       build_contract_snapshot: {
         Args: {
-          p_brand: Database["public"]["Tables"]["brand_settings"]["Row"]
-          p_contract: Database["public"]["Tables"]["contracts"]["Row"]
-          p_template: Database["public"]["Tables"]["contract_templates"]["Row"]
+          p_brand: Omit<
+            Database["public"]["Tables"]["brand_settings"]["Row"],
+            Database["public"]["Tables"]["brand_settings"]["ComputedFields"]
+          >
+          p_contract: Omit<
+            Database["public"]["Tables"]["contracts"]["Row"],
+            Database["public"]["Tables"]["contracts"]["ComputedFields"]
+          >
+          p_template: Omit<
+            Database["public"]["Tables"]["contract_templates"]["Row"],
+            Database["public"]["Tables"]["contract_templates"]["ComputedFields"]
+          >
         }
         Returns: Json
       }
@@ -723,6 +744,25 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "contracts"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      create_contract_template_version: {
+        Args: { p_conditions: Json }
+        Returns: {
+          brand_snapshot: NonNullable<Json>
+          conditions: NonNullable<Json>
+          created_at: string
+          id: string
+          is_active: boolean
+          owner_id: string
+          updated_at: string
+          version: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "contract_templates"
           isOneToOne: true
           isSetofReturn: false
         }
