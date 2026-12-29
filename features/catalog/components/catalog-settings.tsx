@@ -4,20 +4,70 @@ import { ActivityIndicator, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { PrimaryButton } from "@/components/ui/primary-button";
 import { SectionCard } from "@/components/ui/section-card";
+import { Select, type SelectOption } from "@/components/ui/select";
 import { StateView } from "@/components/ui/state-view";
 import { TextButton } from "@/components/ui/text-button";
 import { colors } from "@/constants/theme";
 import { formatCurrencyFromCents } from "@/lib/format";
 
-import { serviceCategoryLabel } from "../catalog-labels";
+import {
+  SERVICE_CATEGORY_OPTIONS,
+  serviceCategoryLabel,
+} from "../catalog-labels";
 import { toCatalogError } from "../catalog-errors";
-import type { ServiceCatalogItem } from "../catalog-types";
+import type { ServiceCatalogItem, ServiceCategory } from "../catalog-types";
 import {
   useAllServiceCatalog,
   useSetServiceCatalogItemActive,
 } from "../use-catalog";
 
 import { CatalogItemForm } from "./catalog-item-form";
+
+const CATEGORY_FILTER_ALL = "all" as const;
+type CategoryFilter = ServiceCategory | typeof CATEGORY_FILTER_ALL;
+
+const CATEGORY_FILTER_OPTIONS: readonly SelectOption<CategoryFilter>[] = [
+  { value: CATEGORY_FILTER_ALL, label: "Todas las categorías" },
+  ...SERVICE_CATEGORY_OPTIONS,
+];
+
+type DescriptionSection = {
+  label: string | null;
+  content: string;
+  items?: string[];
+};
+
+function splitListItems(content: string): string[] {
+  return content
+    .replace(/\.$/, "")
+    .split(/\n+|;\s*|\s+-\s+/)
+    .map((item) => item.replace(/^\s*-\s*/, "").trim())
+    .filter(Boolean);
+}
+
+function formatDescriptionSections(description: string): DescriptionSection[] {
+  const matches = Array.from(
+    description.matchAll(/(Incluye|Regalos|Cortesías):\s*/g),
+  );
+
+  if (matches.length === 0) {
+    return [{ label: null, content: description }];
+  }
+
+  return matches.map((match, index) => {
+    const start = (match.index ?? 0) + match[0].length;
+    const nextMatch = matches[index + 1];
+    const end = nextMatch?.index ?? description.length;
+    const label = match[1] ?? null;
+    const content = description.slice(start, end).trim();
+
+    if (label === 'Incluye') {
+      return { label, content, items: splitListItems(content) };
+    }
+
+    return { label, content };
+  });
+}
 
 export function CatalogSettings() {
   const catalogQuery = useAllServiceCatalog();
@@ -26,6 +76,8 @@ export function CatalogSettings() {
   const [editingItem, setEditingItem] = useState<ServiceCatalogItem | null>(
     null,
   );
+  const [categoryFilter, setCategoryFilter] =
+    useState<CategoryFilter>("classic_themed");
   const [actionError, setActionError] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
@@ -59,6 +111,12 @@ export function CatalogSettings() {
   }
 
   const items = catalogQuery.data ?? [];
+  const filteredItems =
+    categoryFilter === CATEGORY_FILTER_ALL
+      ? items
+      : items.filter((item) => item.category === categoryFilter);
+  const defaultCategory =
+    categoryFilter === CATEGORY_FILTER_ALL ? "classic_themed" : categoryFilter;
 
   function openNewItem() {
     setEditingItem(null);
@@ -99,6 +157,13 @@ export function CatalogSettings() {
       description="Los contratos nuevos toman la descripción y el precio actuales. Los contratos existentes conservan su snapshot."
     >
       <View className="gap-4">
+        <Select
+          label="Filtrar por categoría"
+          options={CATEGORY_FILTER_OPTIONS}
+          value={categoryFilter}
+          onChange={setCategoryFilter}
+        />
+
         <PrimaryButton
           label="Agregar paquete"
           variant="secondary"
@@ -122,9 +187,17 @@ export function CatalogSettings() {
             actionLabel="Agregar paquete"
             onAction={openNewItem}
           />
+        ) : filteredItems.length === 0 ? (
+          <StateView
+            tone="empty"
+            title="No hay paquetes en esta categoría"
+            description="Cambia el filtro o agrega un paquete en esta categoría."
+            actionLabel="Agregar paquete"
+            onAction={openNewItem}
+          />
         ) : (
           <View className="gap-2">
-            {items.map((item) => {
+            {filteredItems.map((item) => {
               const updating = updatingId === item.id;
 
               return (
@@ -147,9 +220,43 @@ export function CatalogSettings() {
                         {item.sort_order}
                       </AppText>
                       {item.description ? (
-                        <AppText className="mt-1 text-label text-ink-muted">
-                          {item.description}
-                        </AppText>
+                        <View className="mt-1 gap-1">
+                          {formatDescriptionSections(item.description).map(
+                            (section, index) =>
+                              section.items ? (
+                                <View
+                                  key={`${item.id}-description-${index}`}
+                                  className="gap-1">
+                                  <AppText className="font-semibold text-label text-ink">
+                                    {section.label}:
+                                  </AppText>
+                                  {section.items.map((entry, itemIndex) => (
+                                    <View
+                                      key={`${item.id}-description-${index}-${itemIndex}`}
+                                      className="flex-row gap-2 pl-2">
+                                      <AppText className="text-label text-ink-muted">
+                                        •
+                                      </AppText>
+                                      <AppText className="flex-1 text-label text-ink-muted">
+                                        {entry}
+                                      </AppText>
+                                    </View>
+                                  ))}
+                                </View>
+                              ) : (
+                                <AppText
+                                  key={`${item.id}-description-${index}`}
+                                  className="text-label text-ink-muted">
+                                  {section.label ? (
+                                    <AppText className="font-semibold text-ink">
+                                      {section.label}:{" "}
+                                    </AppText>
+                                  ) : null}
+                                  {section.content}
+                                </AppText>
+                              ),
+                          )}
+                        </View>
                       ) : null}
                       {item.duration_minutes ? (
                         <AppText className="mt-1 text-label text-ink-muted">
@@ -201,7 +308,12 @@ export function CatalogSettings() {
       </View>
 
       {formVisible ? (
-        <CatalogItemForm visible item={editingItem} onClose={closeForm} />
+        <CatalogItemForm
+          visible
+          item={editingItem}
+          defaultCategory={defaultCategory}
+          onClose={closeForm}
+        />
       ) : null}
     </SectionCard>
   );

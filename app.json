@@ -19,7 +19,8 @@
         "backgroundImage": "./assets/brand/adaptive-icon-background.png",
         "monochromeImage": "./assets/brand/adaptive-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "softwareKeyboardLayoutMode": "resize"
     },
     "web": {
       "bundler": "metro",

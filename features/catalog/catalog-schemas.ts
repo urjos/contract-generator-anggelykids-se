@@ -2,7 +2,11 @@ import { z } from 'zod';
 
 import { centsToInput, parseSolesToCents } from '@/lib/format';
 
-import type { CatalogItemPayload, ServiceCatalogItem } from './catalog-types';
+import type {
+  CatalogItemPayload,
+  ServiceCatalogItem,
+  ServiceCategory,
+} from './catalog-types';
 
 export const serviceCategorySchema = z.enum([
   'classic_themed',
@@ -69,10 +73,11 @@ export const catalogItemPayloadSchema = z.object({
 
 export function catalogItemToFormValues(
   item: ServiceCatalogItem | null,
+  defaultCategory: ServiceCategory = 'classic_themed',
 ): CatalogItemFormValues {
   if (!item) {
     return {
-      category: 'classic_themed',
+      category: defaultCategory,
       name: '',
       description: '',
       priceInput: '',

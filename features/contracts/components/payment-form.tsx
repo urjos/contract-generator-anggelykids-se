@@ -3,10 +3,9 @@ import { View } from 'react-native';
 
 import { ErrorBanner } from '@/components/ui/error-banner';
 import { ModalSheet } from '@/components/ui/modal-sheet';
-import { OptionChips } from '@/components/ui/option-chips';
 import { PrimaryButton } from '@/components/ui/primary-button';
+import { Select } from '@/components/ui/select';
 import { TextField } from '@/components/ui/text-field';
-import { AppText } from '@/components/ui/app-text';
 import { parseSolesToCents } from '@/lib/format';
 
 import { toContractOperationError } from '../contract-errors';
@@ -110,29 +109,23 @@ export function PaymentForm({
           keyboardType="decimal-pad"
         />
 
-        <View>
-          <AppText className="mb-2 text-label font-semibold text-ink">
-            Tipo de pago
-          </AppText>
-          <OptionChips
-            options={PAYMENT_KIND_OPTIONS}
-            value={values.kind}
-            onChange={(kind) => setValues((current) => ({ ...current, kind }))}
-          />
-        </View>
+        <Select
+          label="Tipo de pago"
+          required
+          options={PAYMENT_KIND_OPTIONS}
+          value={values.kind}
+          onChange={(kind) => setValues((current) => ({ ...current, kind }))}
+        />
 
-        <View>
-          <AppText className="mb-2 text-label font-semibold text-ink">
-            Método de pago
-          </AppText>
-          <OptionChips
-            options={PAYMENT_METHOD_OPTIONS}
-            value={values.method}
-            onChange={(method) =>
-              setValues((current) => ({ ...current, method }))
-            }
-          />
-        </View>
+        <Select
+          label="Método de pago"
+          required
+          options={PAYMENT_METHOD_OPTIONS}
+          value={values.method}
+          onChange={(method) =>
+            setValues((current) => ({ ...current, method }))
+          }
+        />
 
         <TextField
           label="Nota"

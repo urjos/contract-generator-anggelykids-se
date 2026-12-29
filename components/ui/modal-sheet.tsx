@@ -1,5 +1,8 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
+  Animated,
+  Easing,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -29,15 +32,59 @@ export function ModalSheet({
   footer,
 }: ModalSheetProps) {
   const insets = useSafeAreaInsets();
+  const [slideAnim] = useState(() => new Animated.Value(80));
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const [containerHeight, setContainerHeight] = useState(0);
+
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+
+    const showSub = Keyboard.addListener(showEvent, () => setKeyboardVisible(true));
+    const hideSub = Keyboard.addListener(hideEvent, () => setKeyboardVisible(false));
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!visible) {
+      slideAnim.setValue(80);
+      return;
+    }
+
+    Animated.timing(slideAnim, {
+      toValue: 0,
+      duration: 180,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [slideAnim, visible]);
+
+  const effectiveKeyboardVisible = visible && keyboardVisible;
+  const sheetMaxHeight =
+    containerHeight > 0
+      ? Math.round(containerHeight * (effectiveKeyboardVisible ? 0.96 : 0.9))
+      : '90%';
+  const bottomPadding =
+    Platform.OS === 'android' && effectiveKeyboardVisible ? 16 : insets.bottom + 20;
 
   return (
     <Modal
-      animationType="slide"
+      animationType="fade"
       transparent
       visible={visible}
       onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        onLayout={(event) => {
+          const nextHeight = event.nativeEvent.layout.height;
+          if (nextHeight > 0) {
+            setContainerHeight(nextHeight);
+          }
+        }}
         className="flex-1 justify-end">
         <Pressable
           accessibilityRole="button"
@@ -45,9 +92,13 @@ export function ModalSheet({
           onPress={onClose}
           className="absolute inset-0 bg-ink/40"
         />
-        <View
+        <Animated.View
           className="rounded-t-3xl bg-surface px-5 pt-5"
-          style={{ maxHeight: '90%', paddingBottom: insets.bottom + 20 }}>
+          style={{
+            maxHeight: sheetMaxHeight,
+            paddingBottom: bottomPadding,
+            transform: [{ translateY: slideAnim }],
+          }}>
           <View className="flex-row items-start justify-between gap-3">
             <View className="flex-1">
               <AppText className="text-xl font-semibold text-ink">{title}</AppText>
@@ -68,6 +119,7 @@ export function ModalSheet({
           </View>
 
           <ScrollView
+            style={{ flexGrow: 0, flexShrink: 1 }}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
             contentContainerClassName="py-4">
@@ -75,7 +127,7 @@ export function ModalSheet({
           </ScrollView>
 
           {footer ? <View className="pt-2">{footer}</View> : null}
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );

@@ -5,10 +5,10 @@ import { Pressable, ScrollView, View } from "react-native";
 
 import { AppText } from "@/components/ui/app-text";
 import { ErrorBanner } from "@/components/ui/error-banner";
-import { OptionChips } from "@/components/ui/option-chips";
 import { PrimaryButton } from "@/components/ui/primary-button";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { SectionCard } from "@/components/ui/section-card";
+import { Select } from "@/components/ui/select";
 import { StateView } from "@/components/ui/state-view";
 import { TextField } from "@/components/ui/text-field";
 import {
@@ -381,29 +381,20 @@ export function DraftForm({ contractId, onSaved, onBack }: DraftFormProps) {
 
       <SectionCard className="mt-4" title="Evento">
         <View className="gap-4">
-          <View>
-            <AppText className="mb-2 font-semibold text-label text-ink">
-              Tipo de evento
-            </AppText>
-            <Controller
-              control={control}
-              name="eventType"
-              render={({ field, fieldState }) => (
-                <View>
-                  <OptionChips
-                    options={EVENT_TYPE_OPTIONS}
-                    value={field.value}
-                    onChange={field.onChange}
-                  />
-                  {fieldState.error ? (
-                    <AppText className="mt-2 text-label text-danger">
-                      {fieldState.error.message}
-                    </AppText>
-                  ) : null}
-                </View>
-              )}
-            />
-          </View>
+          <Controller
+            control={control}
+            name="eventType"
+            render={({ field, fieldState }) => (
+              <Select
+                label="Tipo de evento"
+                required
+                options={EVENT_TYPE_OPTIONS}
+                value={field.value}
+                onChange={field.onChange}
+                error={fieldState.error?.message}
+              />
+            )}
+          />
 
           <Controller
             control={control}

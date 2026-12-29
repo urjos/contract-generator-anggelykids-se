@@ -4,11 +4,11 @@ Actualiza este archivo al completar cada cambio significativo.
 
 ## Current Phase
 
-Fase 6 — Plantillas y catálogo cerrada. Features 001 a 006 están cerradas y verificadas en Android. `typecheck`, `lint`, `export:android` y las ocho suites pgTAP pasan.
+Fase 7 — Catálogo final y controles de selección implementada. Features 001 a 006 cerradas y verificadas en Android; Feature 007 implementada con migración aplicada al remoto y pendiente de verificación manual en Android. `typecheck`, `lint`, `export:android` y las ocho suites pgTAP pasan.
 
 ## Current Goal
 
-Definir e implementar la Feature 007. Mantener como pendientes externos la redirect URL `anggelykids://reset-password` en Supabase y la creación de un branch/entorno de pruebas para pgTAP antes de operar con datos reales.
+Verificar manualmente la Feature 007 en Android. Mantener como pendientes externos la redirect URL `anggelykids://reset-password` en Supabase y la creación de un branch/entorno de pruebas para pgTAP antes de operar con datos reales.
 
 ## Completed
 
@@ -114,19 +114,27 @@ Definir e implementar la Feature 007. Mantener como pendientes externos la redir
 - Corregida la prueba `007_contract_documents.test.sql` para que la inserción de los activos de marca sea idempotente cuando `brand-assets` ya contiene los placeholders.
 - Regenerado `types/database.ts` desde el remoto con la RPC nueva; `npm run typecheck`, `npm run lint` y `npm run export:android` pasan.
 - Verificación manual en Android de Feature 006 completada y confirmada por la responsable el 2026-12-28: versionado e historial de plantilla, conservación de contratos confirmados, alta/edición/activación de paquetes y conservación del snapshot de contratos. Feature 006 cerrada.
+- Creada `context/feature-specs/007-catalogo-final-y-select.md` con catálogo final, `Select` reutilizable y filtro por categoría en Ajustes.
+- Creada la migración `20261228000100_final_catalog.sql` a partir de `constants/packages-data.ts`: 6 paquetes clásicos, 3 Huntrix y 5 sensoriales con descripción (`Incluye`/`Regalos`/`Cortesías`), precio en céntimos, duración en minutos y orden por categoría; sin colores, imágenes ni destacados.
+- Actualizado `supabase/seed.sql` con los 14 paquetes finales para instalaciones nuevas.
+- Creado `components/ui/select.tsx` y reemplazado `OptionChips` en categoría de paquete, tipo de evento, tipo de pago y método de pago; eliminado `components/ui/option-chips.tsx`.
+- Agregado el filtro por categoría en `CatalogSettings` (inicial **Clásicos y temáticos**, opción **Todas las categorías**); al crear un paquete se preselecciona la categoría filtrada.
+- Aplicada la migración `20261228000100` al remoto y verificado el catálogo: 14 paquetes activos (sin **Básico** ni **Prueba 006**).
+- Verificados `npm run typecheck`, `npm run lint`, `npm run export:android` y `npm run db:test:remote` (8 suites pgTAP en verde).
+- Corregido `components/ui/modal-sheet.tsx` y `app.json` para evitar que el fondo oscuro del modal (`Select` y hojas modales) se deslice desde abajo (`animationType="fade"` + animación de hoja) y evitar el espacio en blanco sobre el teclado al enfocar campos de texto dentro de modales en Android (`softwareKeyboardLayoutMode: "resize"`, altura medida por contenedor, `flexShrink: 1` en `ScrollView` y ajuste de `paddingBottom` con teclado abierto).
 
 ## In Progress
 
-- Sin trabajo de implementación en curso.
+- Verificación manual en Android de Feature 007: filtro de categoría, `Select` en formularios y catálogo final.
 - Pendientes externos: confirmar la redirect URL `anggelykids://reset-password` en el dashboard de Supabase y crear un branch/entorno de pruebas antes de cargar datos reales.
 
 ## Next Up
 
-1. Confirmar `anggelykids://reset-password` y la URL de desarrollo de Expo en las redirect URLs de Supabase.
-2. Crear un branch o proyecto de pruebas y mover allí la ejecución de `npm run db:test:remote` antes de cargar datos reales.
-3. Mantener `npm run db:test:remote`, `npm run typecheck`, `npm run lint` y `npm run export:android` en verde antes de abrir cada feature.
-4. Definir la Feature 007; candidatos: reverso de pagos con motivo, retención o exportación operativa.
-5. Antes de operar con datos reales, revisar los residuos de la verificación en el catálogo remoto: restaurar **Básico** a S/ 250.00 y decidir si se conserva **Prueba 006** inactivo.
+1. Verificar manualmente en Android la Feature 007 y cerrarla.
+2. Confirmar `anggelykids://reset-password` y la URL de desarrollo de Expo en las redirect URLs de Supabase.
+3. Crear un branch o proyecto de pruebas y mover allí la ejecución de `npm run db:test:remote` antes de cargar datos reales.
+4. Mantener `npm run db:test:remote`, `npm run typecheck`, `npm run lint` y `npm run export:android` en verde antes de abrir cada feature.
+5. Definir la Feature 008; candidatos: reverso de pagos con motivo, retención o exportación operativa.
 
 ## Resolved Questions
 
@@ -221,4 +229,6 @@ Ninguna bloquea el desarrollo. Quedan dependencias externas y decisiones para fe
 - La UI de plantilla usa una condición por línea; el servidor recorta, valida y conserva el orden del arreglo.
 - La administración del catálogo usa la misma clave de consulta `['catalog']` como prefijo, de modo que activar o desactivar refresca tanto la vista de Ajustes como el selector del formulario de contratos.
 - La prueba `007` ahora inserta los activos de `brand-assets` con `on conflict do nothing`; los placeholders reales ya existen en Storage.
-- La verificación manual de Feature 006 se completó y confirmó el 2026-12-28. En el remoto, al cierre, la plantilla activa sigue siendo la v1; el catálogo conserva `Prueba 006` inactivo (S/ 2.50, orden 30) y **Básico** en S/ 251.00, pendiente de restaurar a S/ 250.00 antes de operar con datos reales.
+- La verificación manual de Feature 006 se completó y confirmó el 2026-12-28. En el remoto, al cierre, la plantilla activa sigue siendo la v1.
+- Feature 007 reemplazó el catálogo remoto con los 14 paquetes finales derivados de `constants/packages-data.ts`; se eliminaron **Básico** y **Prueba 006**. El `Select` reutilizable usa `ModalSheet` y puede abrirse dentro de otra hoja modal (probado por `typecheck` y bundle).
+- La migración `20261228000100_final_catalog.sql` es idempotente por `(owner_id, category, lower(name))`; el seed también usa el catálogo final para instalaciones nuevas.

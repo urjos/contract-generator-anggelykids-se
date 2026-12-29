@@ -6,8 +6,8 @@ import { Switch, View } from 'react-native';
 import { AppText } from '@/components/ui/app-text';
 import { ErrorBanner } from '@/components/ui/error-banner';
 import { ModalSheet } from '@/components/ui/modal-sheet';
-import { OptionChips } from '@/components/ui/option-chips';
 import { PrimaryButton } from '@/components/ui/primary-button';
+import { Select } from '@/components/ui/select';
 import { TextField } from '@/components/ui/text-field';
 import { colors } from '@/constants/theme';
 
@@ -19,7 +19,7 @@ import {
   type CatalogItemFormValues,
 } from '../catalog-schemas';
 import { toCatalogError } from '../catalog-errors';
-import type { ServiceCatalogItem } from '../catalog-types';
+import type { ServiceCatalogItem, ServiceCategory } from '../catalog-types';
 import {
   useCreateServiceCatalogItem,
   useUpdateServiceCatalogItem,
@@ -28,12 +28,14 @@ import {
 type CatalogItemFormProps = {
   visible: boolean;
   item: ServiceCatalogItem | null;
+  defaultCategory?: ServiceCategory;
   onClose: () => void;
 };
 
 export function CatalogItemForm({
   visible,
   item,
+  defaultCategory = 'classic_themed',
   onClose,
 }: CatalogItemFormProps) {
   const createItem = useCreateServiceCatalogItem();
@@ -47,7 +49,7 @@ export function CatalogItemForm({
   } = useForm<CatalogItemFormValues>({
     resolver: zodResolver(catalogItemFormSchema),
     mode: 'onTouched',
-    defaultValues: catalogItemToFormValues(item),
+    defaultValues: catalogItemToFormValues(item, defaultCategory),
   });
 
   const busy = isSubmitting || createItem.isPending || updateItem.isPending;
@@ -77,29 +79,20 @@ export function CatalogItemForm({
       description="Los cambios solo se aplican a contratos nuevos; los existentes conservan su snapshot."
       onClose={onClose}>
       <View className="gap-4">
-        <View>
-          <AppText className="mb-2 text-label font-semibold text-ink">
-            Categoría
-          </AppText>
-          <Controller
-            control={control}
-            name="category"
-            render={({ field, fieldState }) => (
-              <View>
-                <OptionChips
-                  options={SERVICE_CATEGORY_OPTIONS}
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-                {fieldState.error ? (
-                  <AppText className="mt-2 text-label text-danger">
-                    {fieldState.error.message}
-                  </AppText>
-                ) : null}
-              </View>
-            )}
-          />
-        </View>
+        <Controller
+          control={control}
+          name="category"
+          render={({ field, fieldState }) => (
+            <Select
+              label="Categoría"
+              required
+              options={SERVICE_CATEGORY_OPTIONS}
+              value={field.value}
+              onChange={field.onChange}
+              error={fieldState.error?.message}
+            />
+          )}
+        />
 
         <Controller
           control={control}
